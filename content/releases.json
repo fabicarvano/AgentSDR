@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.5.3",
+    "date": "2026-11-30",
+    "placeholder": true,
+    "title": {
+      "en": "Working hours in Brasília time",
+      "pt-BR": "Horário de trabalho no horário de Brasília"
+    },
+    "items": [
+      {
+        "type": "fix",
+        "text": {
+          "en": "LinkedIn accounts: working hours can now be set in Brasília time (America/Sao_Paulo). The list of time zones had none from Brazil, so an account's hours could only be set in other countries' time.",
+          "pt-BR": "Contas do LinkedIn: o horário de trabalho agora pode ser definido no horário de Brasília (America/Sao_Paulo). A lista de fusos horários não tinha nenhum do Brasil, então o horário de uma conta só podia ser definido no horário de outros países."
+        }
+      }
+    ]
+  },
+  {
     "version": "0.5.2",
     "date": "2026-11-30",
     "title": {

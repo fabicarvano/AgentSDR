@@ -9,6 +9,13 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+### Fixed
+
+- **Brasília time in an account's working hours.** The list of time zones on
+  the LinkedIn Accounts screen had none from Brazil, so an account's hours could
+  only be set in other countries' time. `America/Sao_Paulo` is now in the list.
+  The default zone is unchanged.
+
 ## [0.5.2] - 2026-11-30
 
 Upgrading from 0.5.1 needs no database migration.
