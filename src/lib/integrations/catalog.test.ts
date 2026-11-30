@@ -2,11 +2,14 @@ import { describe, expect, test } from "bun:test";
 import {
   INTEGRATIONS,
   defaultOutputKeys,
+  extraOutputs,
+  getIntegration,
   functionDefinitions,
   getIntegrationAction,
   integrationDefinitions,
   integrationKind,
   isFunctionKey,
+  mainOutput,
   validateInputValue,
 } from "./catalog";
 
@@ -53,18 +56,26 @@ describe("integration kind", () => {
   });
 });
 
-describe("defaultOutputKeys", () => {
+describe("function outputs", () => {
   const output = (key: string) => ({ key, name: key, columnType: "text" as const });
+  const outputs = [output("a"), output("b"), output("c")];
 
-  test("ticks the first two outputs, or the only one", () => {
-    expect(defaultOutputKeys({ outputs: [output("a"), output("b"), output("c")] })).toEqual(["a", "b"]);
-    expect(defaultOutputKeys({ outputs: [output("a")] })).toEqual(["a"]);
-    expect(defaultOutputKeys({ outputs: [] })).toEqual([]);
+  test("the main result is the first output and the rest are extras", () => {
+    expect(mainOutput({ outputs })?.key).toBe("a");
+    expect(extraOutputs({ outputs }).map((o) => o.key)).toEqual(["b", "c"]);
+    expect(mainOutput({ outputs: [] })).toBeNull();
+    expect(extraOutputs({ outputs: [output("a")] })).toEqual([]);
   });
 
-  test("an action's own list wins, minus keys it does not have", () => {
-    const outputs = [output("a"), output("b"), output("c")];
-    expect(defaultOutputKeys({ outputs, defaultOutputs: ["c", "gone"] })).toEqual(["c"]);
-    expect(defaultOutputKeys({ outputs, defaultOutputs: ["gone"] })).toEqual(["a", "b"]);
+  test("no extra is ticked unless the action declares one, and never the main result", () => {
+    expect(defaultOutputKeys({ outputs })).toEqual([]);
+    expect(defaultOutputKeys({ outputs, defaultOutputs: ["c", "a", "gone"] })).toEqual(["c"]);
+  });
+
+  test("every AgentService function has a main result, and the name one still offers first and last name", () => {
+    for (const action of getIntegration("agentservice")!.actions) expect(mainOutput(action)).not.toBeNull();
+    const name = getIntegrationAction("agentservice", "normalize-name")!;
+    expect(mainOutput(name)?.key).toBe("firstName");
+    expect(defaultOutputKeys(name)).toEqual(["lastName"]);
   });
 });

@@ -5,6 +5,7 @@ import {
   enrichmentRequestBody,
   initialOutputs,
   initialSelection,
+  listedOutputs,
   type EnrichmentDraft,
 } from "./enrichmentDialogState";
 
@@ -43,26 +44,40 @@ describe("what the dialog opens on", () => {
 });
 
 describe("outputs ticked on a new column", () => {
-  test("a function starts with its first two outputs", () => {
-    const action = getIntegrationAction("agentservice", "normalize-cnpj");
-    expect(initialOutputs(action, "function")).toEqual(["cnpj", "isValid"]);
+  test("a function starts with no extra column: its own column holds the main result", () => {
+    expect(initialOutputs(getIntegrationAction("agentservice", "normalize-cnpj"), "function")).toEqual([]);
+    expect(initialOutputs(getIntegrationAction("agentservice", "site-domain"), "function")).toEqual([]);
   });
 
-  test("a function with one output ticks it", () => {
-    expect(initialOutputs(getIntegrationAction("agentservice", "site-domain"), "function")).toEqual(["domain"]);
-  });
-
-  test("Normalize name ticks first and last name", () => {
-    expect(initialOutputs(getIntegrationAction("agentservice", "normalize-name"), "function")).toEqual([
-      "firstName",
-      "lastName",
-    ]);
+  test("Normalize name ticks the last name; the first name is the function column", () => {
+    expect(initialOutputs(getIntegrationAction("agentservice", "normalize-name"), "function")).toEqual(["lastName"]);
   });
 
   test("a provider starts with none, and so does a missing action", () => {
     const action = getIntegrationAction("agentservice", "normalize-cnpj");
     expect(initialOutputs(action, "integration")).toEqual([]);
     expect(initialOutputs(null, "function")).toEqual([]);
+  });
+});
+
+describe("outputs a function lists", () => {
+  const phone = getIntegrationAction("agentservice", "normalize-phone")!;
+  const keys = (list: { key: string }[]) => list.map((output) => output.key);
+
+  test("the main result is not listed: the function column already holds it", () => {
+    expect(keys(listedOutputs(phone, "function"))).toEqual(["isValid", "isMobile", "secondPhone"]);
+  });
+
+  test("a function with a single result lists nothing", () => {
+    expect(listedOutputs(getIntegrationAction("agentservice", "site-domain")!, "function")).toEqual([]);
+  });
+
+  test("a column that already has a column for the main result keeps listing it", () => {
+    expect(keys(listedOutputs(phone, "function", ["phone", "isValid"]))).toEqual(["phone", "isValid", "isMobile", "secondPhone"]);
+  });
+
+  test("a provider lists every output", () => {
+    expect(keys(listedOutputs(phone, "integration"))).toEqual(["phone", "isValid", "isMobile", "secondPhone"]);
   });
 });
 

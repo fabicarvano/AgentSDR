@@ -1,5 +1,6 @@
 import {
   defaultOutputKeys,
+  extraOutputs,
   getIntegrationAction,
   integrationDefinitions,
   isFunctionKey,
@@ -44,6 +45,22 @@ export function initialOutputs(
   mode: EnrichmentDialogMode,
 ): string[] {
   return action && mode === "function" ? defaultOutputKeys(action) : [];
+}
+
+/**
+ * The outputs a function offers as columns: its extras. The main result is the function column itself, so it is
+ * not offered, unless this column already has a column for it (created before functions showed their result):
+ * that one stays listed so it can be seen and is never dropped by an edit.
+ */
+export function listedOutputs<T extends { key: string }>(
+  action: { outputs: T[] },
+  mode: EnrichmentDialogMode,
+  createdKeys: Iterable<string> = [],
+): T[] {
+  if (mode !== "function") return action.outputs;
+  const created = new Set(createdKeys);
+  const extras = new Set(extraOutputs(action).map((output) => output.key));
+  return action.outputs.filter((output) => extras.has(output.key) || created.has(output.key));
 }
 
 export type EnrichmentDraft = {

@@ -1,4 +1,4 @@
-import { getIntegrationAction } from "@/lib/integrations/catalog";
+import { getIntegrationAction, isFunctionKey, mainOutput } from "@/lib/integrations/catalog";
 import type { AiOutputConfig, ColumnConfig, ColumnType, IntegrationOutputConfig, StaticColumnType } from "./types";
 
 type ColumnLike = { type: ColumnType; config?: ColumnConfig; name?: string };
@@ -6,6 +6,7 @@ type ColumnLike = { type: ColumnType; config?: ColumnConfig; name?: string };
 /** The storage type may be integration_output while its displayed value is a URL, date, etc. */
 export function effectiveColumnType(column: ColumnLike): ColumnType {
   if (column.type === "ai_output") return (column.config as AiOutputConfig).valueType ?? "text";
+  if (column.type === "enrichment") return functionValueType(column) ?? column.type;
   if (column.type !== "integration_output") return column.type;
   const config = (column.config ?? {}) as IntegrationOutputConfig;
   if (config.valueType) return config.valueType;
@@ -14,6 +15,17 @@ export function effectiveColumnType(column: ColumnLike): ColumnType {
     ?.columnType;
   if (catalogType) return catalogType;
   return inferResponseValueType(undefined, `${column.name ?? ""} ${config.outputKey ?? ""}`);
+}
+
+/**
+ * A function column holds its main result itself, so it has that result's value type (text, email...):
+ * filters, sorting and "use as input" then treat it like any other column. A provider enrichment has none.
+ */
+function functionValueType(column: ColumnLike): ColumnType | null {
+  const config = (column.config ?? {}) as { integrationKey?: string; actionKey?: string };
+  if (!config.integrationKey || !config.actionKey || !isFunctionKey(config.integrationKey)) return null;
+  const action = getIntegrationAction(config.integrationKey, config.actionKey);
+  return (action && mainOutput(action)?.columnType) || null;
 }
 
 /** Infer API response values conservatively; field-name hints break ambiguous string ties. */

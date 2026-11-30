@@ -178,12 +178,15 @@ filled by whichever deployment's worker is live — test those after a deploy.
 
 | # | Operation | Pass when |
 |---|---|---|
-| N1 | Open Add column; click Functions | Functions is enabled and expands in place, with the groups Clean and standardize and Extract and 8 functions in all |
+| N1 | Open Add column; click Functions | Functions is enabled and expands in place, with the groups Clean and standardize and Extract, both collapsed; each group opens on click, and 8 functions in all show once both are open |
 | N2 | Open the same menu from Insert column → Left and → Right; add a function | Functions expands the same way; the new column lands at the chosen position |
-| N3 | Pick Normalize CNPJ | One-screen panel opens with no account section; Normalized CNPJ and Valid CNPJ are ticked |
-| N4 | Map the input column; Save & run 10 rows | Columns created and 10 rows filled; no credits spent |
-| N5 | Pick Normalize name | First Name and Last Name are ticked |
-| N6 | Column menu → Edit function | Same panel reopens; outputs already created are ticked and locked; another output can be added |
+| N3 | Pick Normalize CNPJ | One-screen panel opens with no account section; the Result section says the function column shows Normalized CNPJ; Valid CNPJ and Headquarters are listed, none ticked |
+| N4 | Map the input column, tick nothing else; Save & run 10 rows | One column is created and 10 rows are filled with the normalized CNPJ; no credits spent. Save works with no extra ticked |
+| N5 | Pick Normalize name | The function column shows First Name; Last Name is ticked; Name 2 to Name 6 are listed |
+| N6 | Column menu → Edit function | Same panel reopens; extra columns already created are ticked and locked; another extra can be added |
+| N6a | Function with 2 extras ticked: delete one extra column, then the other | Each delete removes only that column; the function column stays and keeps its value; Edit function still opens |
+| N6b | Domain from website (single result) | Panel says the function has no other results; one column is created |
+| N6c | Delete the function column that has extras | The confirmation lists the extras it also removes |
 | N7 | Open the column menu of the function column, and look at its header and the headers of its output columns | The function column's menu shows the type Function; its header and the output columns' headers show the function icon |
 | N8 | Open a table with an AgentService column created before this change (0.5.1) | Column shows as a function, runs again and opens in Edit function |
 | N9 | Open Add enrichment | AgentService is not listed; there is no Functions tab |

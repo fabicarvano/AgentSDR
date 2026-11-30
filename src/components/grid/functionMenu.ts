@@ -33,3 +33,11 @@ export function functionMenuGroups(): FunctionMenuGroup[] {
     .sort(([a], [b]) => rank(a) - rank(b))
     .map(([category, items]) => ({ category, items }));
 }
+
+/** The open groups after a click on `category`: that one flips, the others stay as they are. */
+export function toggleFunctionGroup(open: ReadonlySet<ActionCategory>, category: ActionCategory): Set<ActionCategory> {
+  const next = new Set(open);
+  if (next.has(category)) next.delete(category);
+  else next.add(category);
+  return next;
+}

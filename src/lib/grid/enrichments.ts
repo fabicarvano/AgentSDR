@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { getIntegrationAction } from "@/lib/integrations/catalog";
+import { getIntegrationAction, isFunctionKey } from "@/lib/integrations/catalog";
 import { gridCellRuns, gridColumns, gridRows, type GridColumn } from "./schema";
 import { inOrgTables, tableInOrganization } from "./scope";
 import { assertNoCycle, listColumns, uniqueColumnKey, uniqueColumnName, validateColumnConfig } from "./columns";
@@ -36,7 +36,8 @@ export async function createEnrichmentColumns(input: {
   if (!(await tableInOrganization(input.tableId))) throw new Error("That table no longer exists");
   const existing = await listColumns(input.tableId);
   const selected = action.outputs.filter((output) => input.selectedOutputs.includes(output.key));
-  if (!selected.length) throw new Error("Select at least one output");
+  // A function shows its main result in its own column, so its extra columns are optional.
+  if (!selected.length && !isFunctionKey(input.integrationKey)) throw new Error("Select at least one output");
   if (selected.length !== new Set(input.selectedOutputs).size) {
     throw new Error("One or more selected outputs are invalid");
   }

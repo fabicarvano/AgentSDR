@@ -27,6 +27,7 @@ import {
   getIntegration,
   getIntegrationAction,
   integrationDefinitions,
+  mainOutput,
 } from "@/lib/integrations/catalog";
 import type { Messages } from "@/i18n/catalog";
 import type { ActionCategory, ActionInputDefinition, IntegrationDefinition } from "@/lib/integrations/types";
@@ -38,6 +39,7 @@ import {
   initialOutputs,
   initialSelection,
   type InitialAction,
+  listedOutputs,
 } from "./enrichmentDialogState";
 
 /** The providers of the catalog. Functions (AgentService) are added from Add column, Functions instead. */
@@ -401,9 +403,15 @@ export default function EnrichmentDialog({
   const filteredOutputs = (() => {
     if (!action) return [];
     const query = outputSearch.trim().toLowerCase();
+    // A function offers its extras only: its main result is the function column itself.
+    const listed = listedOutputs(
+      action,
+      functionMode ? "function" : "integration",
+      column ? Object.keys((column.config as EnrichmentConfig).outputs ?? {}) : [],
+    );
     return query
-      ? action.outputs.filter((output) => `${output.name} ${registry.outputName(integrationKey, actionKey, output)} ${output.key} ${output.columnType} ${columnTypeLabel(output.columnType)}`.toLowerCase().includes(query))
-      : action.outputs;
+      ? listed.filter((output) => `${output.name} ${registry.outputName(integrationKey, actionKey, output)} ${output.key} ${output.columnType} ${columnTypeLabel(output.columnType)}`.toLowerCase().includes(query))
+      : listed;
   })();
 
   function chooseAction(nextActionKey: string) {
@@ -529,7 +537,8 @@ export default function EnrichmentDialog({
         return setError(t("errors.minFilters", { count: action.filterBuilder.minFilters }));
       }
     }
-    if (!outputs.size) return setError(t("errors.selectOutput"));
+    // A function shows its main result in its own column: extra columns are optional.
+    if (!outputs.size && !functionMode) return setError(t("errors.selectOutput"));
     // The grid can hand over its coverage row, which is not a real row.
     const runRowIds = firstRowIds.filter((id) => id !== "__coverage").slice(0, 10);
     if (runFirstTen && action.implemented && runRowIds.length === 0) {
@@ -753,14 +762,16 @@ export default function EnrichmentDialog({
                 </div>
               </section>
   );
+  const mainOut = action ? mainOutput(action) : null;
+  const mainName = action && mainOut ? registry.outputName(integrationKey, actionKey, mainOut) : "";
   const outputList = action && (
               <div className="mt-4 space-y-2">{filteredOutputs.map((output) => { const selected = outputs.has(output.key); const alreadyAdded = column ? Object.prototype.hasOwnProperty.call((column.config as EnrichmentConfig).outputs, output.key) : false; return <button key={output.key} type="button" disabled={alreadyAdded} onClick={() => { setError(null); setOutputs((current) => { const next = new Set(current); if (selected) next.delete(output.key); else next.add(output.key); return next; }); }} className="flex w-full items-center gap-3 rounded-lg bg-bg-weak-50 px-3 py-3 text-left hover:bg-bg-weak-50 disabled:cursor-default">{selected ? <RiCheckboxLine className="size-5 text-blue-600 dark:text-blue-400" /> : <RiCheckboxBlankLine className="size-5 text-text-soft-400" />}<span className="min-w-0 flex-1"><span className="font-medium text-text-strong-950">{registry.outputName(integrationKey, actionKey, output)}</span>{output.example && <span className="ml-2 text-text-sub-600">{output.example}</span>}<span className="block text-[11px] text-text-soft-400">{alreadyAdded ? t("outputs.typeAlreadyAdded", { type: columnTypeLabel(output.columnType) }) : columnTypeLabel(output.columnType)}</span></span></button>; })}</div>
   );
   const errorAlert = error && <p role="alert" className="mx-5 mb-3 mt-3 shrink-0 rounded-lg bg-red-50 dark:bg-red-500/10 px-3 py-2 text-[13px] text-red-700 dark:text-red-400">{error}</p>;
   const saveButtons = action && (
     <>
-      <button type="button" onClick={() => void save(false)} disabled={busy || !outputs.size} className="rounded-lg border border-stroke-soft-200 px-3 py-2.5 text-[13px] font-semibold text-text-strong-950 hover:bg-bg-weak-50 disabled:opacity-50">{column ? t("outputs.saveChanges") : t("outputs.saveWithoutRunning")}</button>
-      <button type="button" title={action.implemented ? undefined : t("outputs.notImplemented")} onClick={() => void save(true)} disabled={busy || !outputs.size || !action.implemented} className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-[13px] font-semibold text-white disabled:bg-blue-300">{busy && <RiLoader4Line className="size-4 animate-spin" />}{t("outputs.saveAndRun")}</button>
+      <button type="button" onClick={() => void save(false)} disabled={busy || (!outputs.size && !functionMode)} className="rounded-lg border border-stroke-soft-200 px-3 py-2.5 text-[13px] font-semibold text-text-strong-950 hover:bg-bg-weak-50 disabled:opacity-50">{column ? t("outputs.saveChanges") : t("outputs.saveWithoutRunning")}</button>
+      <button type="button" title={action.implemented ? undefined : t("outputs.notImplemented")} onClick={() => void save(true)} disabled={busy || (!outputs.size && !functionMode) || !action.implemented} className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-[13px] font-semibold text-white disabled:bg-blue-300">{busy && <RiLoader4Line className="size-4 animate-spin" />}{t("outputs.saveAndRun")}</button>
     </>
   );
 
@@ -807,7 +818,6 @@ export default function EnrichmentDialog({
                 <p className="text-[14px] font-semibold text-text-strong-950">{t("functionMode.actionLine", { name: registry.actionName(integrationKey, action) })}</p>
                 <p className="mt-1 text-[13px] text-text-sub-600">{registry.actionDescription(integrationKey, action)}</p>
                 <a href={action.docsUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400 hover:underline">{t("action.viewDocs")} <RiExternalLinkLine className="size-3.5" /></a>
-                <p className="mt-2 text-[11px] font-medium text-text-soft-400">{t("functionMode.subtitle")}</p>
               </section>
 
               {mappingSection(t("functionMode.inputTitle"))}
@@ -815,10 +825,10 @@ export default function EnrichmentDialog({
               <section className="mb-4 overflow-hidden rounded-xl border border-stroke-soft-200 bg-bg-white-0">
                 <div className="flex items-center justify-between gap-3 bg-bg-weak-50 px-4 py-3">
                   <h3 className="text-[14px] font-semibold text-text-strong-950">{t("functionMode.outputsTitle")}</h3>
-                  <span className="shrink-0 text-[12px] text-text-sub-600">{t("outputs.selected", { count: outputs.size })}</span>
+                  {filteredOutputs.length > 0 && <span className="shrink-0 text-[12px] text-text-sub-600">{t("outputs.selected", { count: outputs.size })}</span>}
                 </div>
                 <div className="p-4">
-                  <p className="text-[12px] leading-5 text-text-sub-600">{t("functionMode.outputsIntro")}</p>
+                  <p className="text-[12px] leading-5 text-text-sub-600">{t(filteredOutputs.length > 0 ? "functionMode.outputsIntro" : "functionMode.singleResult", { name: mainName })}</p>
                   {outputList}
                 </div>
               </section>

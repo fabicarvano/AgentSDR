@@ -198,10 +198,10 @@
       },
       "functionMode": {
         "actionLine": "Função · {name}",
-        "subtitle": "Limpe e padronize dados dentro do AgentSDR. Sem conta, sem crédito.",
         "inputTitle": "Entrada",
-        "outputsTitle": "Colunas a criar",
-        "outputsIntro": "A função roda uma vez por linha. Cada resultado escolhido vira uma coluna."
+        "outputsTitle": "Resultado",
+        "outputsIntro": "A coluna da função mostra {name}. Marque outros resultados para criá-los em colunas extras.",
+        "singleResult": "A coluna da função mostra {name}. Esta função não tem outros resultados."
       }
     },
     "ai": {
