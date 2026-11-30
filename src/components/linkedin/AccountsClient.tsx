@@ -7,6 +7,7 @@ import {
   RiLinkedinBoxFill,
   RiLoader4Line,
   RiMoreLine,
+  RiLinkUnlink,
   RiRefreshLine,
   RiSendPlaneLine,
   RiTimeLine,
@@ -362,6 +363,7 @@ function AccountTableRow({
   limits,
   onEditHours,
   onEditLimit,
+  onDisconnected,
 }: {
   account: AccountRow;
   sentToday: number;
@@ -369,12 +371,31 @@ function AccountTableRow({
   limits: InviteLimits;
   onEditHours: () => void;
   onEditLimit: () => void;
+  onDisconnected: () => void;
 }) {
   const t = useTranslations("settingsAccounts.linkedin");
   const format = useFormatter();
   const summarizeHours = useHoursSummary();
   const { redirecting, error, start } = useHostedAuthRedirect();
+  const [disconnecting, setDisconnecting] = useState(false);
+  const [disconnectError, setDisconnectError] = useState(false);
   const displayName = account.name || account.username;
+
+  const disconnect = async () => {
+    if (!window.confirm(t("row.disconnectConfirm", { name: displayName }))) return;
+    setDisconnecting(true);
+    setDisconnectError(false);
+    try {
+      const res = await fetch(`/api/linkedin/accounts/${account.id}/disconnect`, { method: "POST" });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (!data?.ok) throw new Error("disconnect failed");
+      onDisconnected();
+    } catch {
+      setDisconnectError(true);
+    } finally {
+      setDisconnecting(false);
+    }
+  };
   const hours = summarizeHours(account);
   const nextRun = account.nextAllowedRun ? new Date(account.nextAllowedRun) : null;
   const nextRunText =
@@ -423,6 +444,11 @@ function AccountTableRow({
               {redirecting ? t("row.openingUnipile") : t("row.reconnect")}
             </button>
           )}
+          {disconnectError && (
+            <span role="alert" className="max-w-32 truncate text-paragraph-xs text-error-base" title={t("row.disconnectFailed")}>
+              {t("row.disconnectFailed")}
+            </span>
+          )}
           {error && (
             <span role="alert" className="max-w-32 truncate text-paragraph-xs text-error-base" title={error}>
               {t("row.reconnectFailed")}
@@ -451,7 +477,7 @@ function AccountTableRow({
         <div className="flex justify-end">
           <Dropdown.Root>
             <Dropdown.Trigger asChild>
-              <Button.Root variant="neutral" mode="ghost" size="xsmall" disabled={redirecting} aria-label={t("row.moreActions", { name: displayName })}>
+              <Button.Root variant="neutral" mode="ghost" size="xsmall" disabled={redirecting || disconnecting} aria-label={t("row.moreActions", { name: displayName })}>
                 <Button.Icon as={RiMoreLine} />
               </Button.Root>
             </Dropdown.Trigger>
@@ -468,6 +494,12 @@ function AccountTableRow({
                 <Dropdown.ItemIcon as={RiDashboard3Line} />
                 {t("row.dailyLimit")}
               </Dropdown.Item>
+              {connected(account) && (
+                <Dropdown.Item onSelect={disconnect}>
+                  <Dropdown.ItemIcon as={RiLinkUnlink} />
+                  {t("row.disconnectAccount")}
+                </Dropdown.Item>
+              )}
             </Dropdown.Content>
           </Dropdown.Root>
         </div>
@@ -483,6 +515,7 @@ function AccountsTable({
   limits,
   onEditHours,
   onEditLimit,
+  onDisconnected,
 }: {
   accounts: AccountRow[];
   sentTodayMap: Record<string, number>;
@@ -490,6 +523,7 @@ function AccountsTable({
   limits: InviteLimits;
   onEditHours: (account: AccountRow) => void;
   onEditLimit: (account: AccountRow) => void;
+  onDisconnected: (account: AccountRow) => void;
 }) {
   const t = useTranslations("settingsAccounts.linkedin");
   return (
@@ -514,6 +548,7 @@ function AccountsTable({
             limits={limits}
             onEditHours={() => onEditHours(account)}
             onEditLimit={() => onEditLimit(account)}
+            onDisconnected={() => onDisconnected(account)}
           />
         ))}
       </Table.Body>
@@ -624,7 +659,7 @@ export function AccountsClient({
         {filtered.length === 0 ? (
           <AccountsNoMatch kind="accounts" />
         ) : (
-          <AccountsTable accounts={filtered} sentTodayMap={sentTodayMap} pendingLeadsMap={pendingLeadsMap} limits={inviteLimits} onEditHours={setEditingAccount} onEditLimit={setLimitAccount} />
+          <AccountsTable accounts={filtered} sentTodayMap={sentTodayMap} pendingLeadsMap={pendingLeadsMap} limits={inviteLimits} onEditHours={setEditingAccount} onEditLimit={setLimitAccount} onDisconnected={(a) => setAccounts((prev) => prev.map((x) => (x.id === a.id ? { ...x, status: "DISCONNECTED" } : x)))} />
         )}
       </AccountsFrame>
 
