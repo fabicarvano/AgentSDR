@@ -802,7 +802,13 @@ CREATE TABLE public."LinkedInAccount" (
     "nextAllowedRun" timestamp(3) without time zone,
     "searchLeadsToday" integer DEFAULT 0 NOT NULL,
     "organizationId" uuid NOT NULL,
-    "dailyInviteLimit" integer
+    "dailyInviteLimit" integer,
+    "connectionsSyncStatus" text DEFAULT 'not_requested'::text NOT NULL,
+    "connectionsSyncCursor" text,
+    "connectionsSyncFailures" integer DEFAULT 0 NOT NULL,
+    "connectionsSyncStartedAt" timestamp(3) without time zone,
+    "connectionsSyncedAt" timestamp(3) without time zone,
+    "connectionsSyncNextAt" timestamp(3) without time zone
 );
 
 --
@@ -2328,6 +2334,20 @@ CREATE TABLE public.jwks (
 );
 
 --
+-- Name: linkedin_account_connections; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.linkedin_account_connections (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    organization_id uuid NOT NULL,
+    linkedin_account_id text NOT NULL,
+    slug text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    missed_runs smallint DEFAULT 0 NOT NULL
+);
+
+--
 -- Name: members; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3641,6 +3661,13 @@ ALTER TABLE ONLY public.jwks
     ADD CONSTRAINT jwks_pkey PRIMARY KEY (id);
 
 --
+-- Name: linkedin_account_connections linkedin_account_connections_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.linkedin_account_connections
+    ADD CONSTRAINT linkedin_account_connections_pkey PRIMARY KEY (id);
+
+--
 -- Name: members members_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4895,6 +4922,18 @@ CREATE INDEX invitations_organization_id_idx ON public.invitations USING btree (
 --
 
 CREATE INDEX lead_person_idx ON public."Lead" USING btree ("personId");
+
+--
+-- Name: linkedin_account_connections_account_slug_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX linkedin_account_connections_account_slug_uq ON public.linkedin_account_connections USING btree (linkedin_account_id, slug);
+
+--
+-- Name: linkedin_account_connections_organization_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX linkedin_account_connections_organization_idx ON public.linkedin_account_connections USING btree (organization_id);
 
 --
 -- Name: members_organization_id_idx; Type: INDEX; Schema: public; Owner: -
@@ -6277,6 +6316,20 @@ ALTER TABLE ONLY public.invitations
 
 ALTER TABLE ONLY public.invitations
     ADD CONSTRAINT invitations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+--
+-- Name: linkedin_account_connections linkedin_account_connections_linkedin_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.linkedin_account_connections
+    ADD CONSTRAINT linkedin_account_connections_linkedin_account_id_fkey FOREIGN KEY (linkedin_account_id) REFERENCES public."LinkedInAccount"(id) ON DELETE CASCADE;
+
+--
+-- Name: linkedin_account_connections linkedin_account_connections_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.linkedin_account_connections
+    ADD CONSTRAINT linkedin_account_connections_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 --
 -- Name: members members_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -

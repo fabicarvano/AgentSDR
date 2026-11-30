@@ -70,6 +70,8 @@ export const SCOPED_TABLES: readonly ScopedTable[] = [
   snake("station_message_jobs"),
   snake("whatsapp_accounts"),
   snake("whatsapp_campaigns"),
+  // LinkedIn connection lists ("1st connection" Table function)
+  snake("linkedin_account_connections"),
   // LinkedIn (ex-Prisma, camelCase columns)
   pascal("LinkedInAccount"),
   pascal("Campaign"),

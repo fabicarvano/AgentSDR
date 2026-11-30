@@ -6,6 +6,8 @@ import { getChatIdForUser } from "@/services/unipile.service";
 import { processLeadAcceptance } from "@/lib/linkedin/acceptanceMessage";
 import { isMigrationControlPaused } from "@/lib/migration/controls";
 import { serializeError } from "@/lib/linkedin/serializeError";
+import { connectionSlug } from "@/lib/linkedin/connections/slug";
+import { addConnectionSlug, dbNow } from "@/lib/linkedin/connections/store.server";
 import { companies, people } from "@/lib/leads/schema";
 import { personProfile } from "@/lib/leads/variables";
 import {
@@ -69,16 +71,23 @@ export async function POST(req: NextRequest) {
   }
 
   return runInOrganization(organizationId, async () => {
+    // The connection list takes only what is proven to come from Unipile: a
+    // checked secret. A URL registered by hand that sends none is still
+    // accepted for the lead flow (as before) but never writes to the list, and
+    // neither does a replay of an old delivery (it would revive a connection
+    // that has since ended).
+    let listTrusted = !replay && gate.verdict === "accept";
     if (!replay && gate.verdict === "legacy") {
       const secret = await checkUnipileWebhookSecret(organizationId, req);
       if (secret === "mismatch") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
       if (secret === "absent") console.warn("[webhook/connection-accepted] Request carries no secret — accepted");
+      listTrusted = secret === "ok";
     }
-    return handle(req, body);
+    return handle(req, body, listTrusted);
   });
 }
 
-async function handle(req: NextRequest, body: WebhookBody) {
+async function handle(req: NextRequest, body: WebhookBody, listTrusted: boolean) {
   const response = NextResponse.json({ ok: true });
   const log = makeLogger();
   let webhookEventId: string | null = null;
@@ -136,6 +145,19 @@ async function handle(req: NextRequest, body: WebhookBody) {
       return response;
     }
     log.info(`Matched account: @${account.username}`);
+
+    // The "1st connection" list gets the new connection before the lead
+    // handling below, which has several early exits (no matching lead, an
+    // ambiguous one, a delivery already claimed): a person who accepted an
+    // invitation sent outside a campaign must still count. Never breaks the flow.
+    try {
+      const slug = connectionSlug(body.user_profile_url);
+      if (!listTrusted) log.info("Connection list: not updated (no verified secret, or a replay)");
+      else if (!slug) log.info("Connection list: the event carries no public profile URL — left to the weekly review");
+      else if (await addConnectionSlug(account.id, slug, await dbNow())) log.info("Connection list: slug added");
+    } catch (error) {
+      log.warn(`Connection list: could not add the connection — ${serializeError(error)}`);
+    }
 
     const senderName: string | null = body.user_full_name ?? null;
     const linkedinUrl: string | null = body.user_profile_url ?? null;
