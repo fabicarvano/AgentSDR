@@ -73,6 +73,16 @@ export type IntegrationActionDefinition = {
    */
   defaultOutputs?: string[];
   handlerKey: string;
+  /**
+   * A function that works on one of the organization's LinkedIn accounts: the
+   * person picks it (only asked when there is more than one) and its id is kept
+   * in the column's `params[key]`. The function is offered only while Unipile
+   * is connected and an account is linked.
+   */
+  accountParam?: {
+    kind: "linkedin-account";
+    key: string;
+  };
   /** False until the provider-specific server handler is registered. */
   implemented: boolean;
   /** Render named filter inputs as addable rows and require this many mappings. */

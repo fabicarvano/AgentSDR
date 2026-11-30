@@ -8,6 +8,27 @@ export type FunctionGroupKey = (typeof FUNCTION_GROUP_ORDER)[number];
 
 export type FunctionMenuItem = { integrationKey: string; action: IntegrationActionDefinition };
 
+/** What the menu knows about the organization's LinkedIn: whether Unipile is connected and which accounts are linked. */
+export type LinkedinContext = { unipileConnected: boolean; accounts: Array<{ id: string; name: string }> };
+
+export type FunctionAvailability = { available: true } | { available: false; reason: "unipile_off" | "no_account" };
+
+/**
+ * Whether a function can be added now. One that works on a LinkedIn account
+ * needs Unipile connected and an account linked; the others are always there.
+ * Until it is known what is connected (`context` null) the function is offered:
+ * the server checks again when the column is saved.
+ */
+export function functionAvailability(
+  action: Pick<IntegrationActionDefinition, "accountParam">,
+  context: LinkedinContext | null,
+): FunctionAvailability {
+  if (!action.accountParam || !context) return { available: true };
+  if (!context.unipileConnected) return { available: false, reason: "unipile_off" };
+  if (context.accounts.length === 0) return { available: false, reason: "no_account" };
+  return { available: true };
+}
+
 export type FunctionMenuGroup = { category: ActionCategory; items: FunctionMenuItem[] };
 
 export function isFunctionGroupKey(category: ActionCategory): category is FunctionGroupKey {

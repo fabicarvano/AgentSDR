@@ -196,6 +196,14 @@
       "generatedResult": "Generated result",
       "true": "True",
       "false": "False",
+      "valueLabels": {
+        "firstConnection": {
+          "yes": "Yes",
+          "no": "No",
+          "no_linkedin": "No LinkedIn",
+          "not_verifiable": "Not verifiable"
+        }
+      },
       "waitingResult": "Waiting for result…",
       "actionFailed": "Action failed",
       "add": "Add",

@@ -2637,6 +2637,22 @@
             }
           }
         },
+        "linkedin-first-connection": {
+          "name": "1st connection",
+          "description": "Whether the person is a 1st-degree connection of one of your LinkedIn accounts.",
+          "columnName": "1st connection - {account}",
+          "inputs": {
+            "profile": {
+              "name": "LinkedIn URL",
+              "description": "The LinkedIn profile URL of the person."
+            }
+          },
+          "outputs": {
+            "result": {
+              "name": "1st connection"
+            }
+          }
+        },
         "normalize-name": {
           "name": "Normalize name",
           "description": "Split a full name into one column per name, dropping particles such as da and dos and titles such as Dr.",

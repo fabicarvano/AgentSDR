@@ -2,6 +2,8 @@ import { UnipileClient } from "unipile-node-sdk";
 import axios from "axios";
 import { requirePlatformCredentials } from "@/lib/platform/credentials";
 import { serializeError } from "@/lib/linkedin/serializeError";
+import { mapRelationsError } from "@/lib/linkedin/connections/relationsErrors";
+import { slugsFromRelations, type RelationsPage } from "@/lib/linkedin/connections/syncStep";
 import { inferLinkedinApi, linkedinLookupIdentifier, normalizeEmail, normalizeLinkedinSlug, type LinkedinApiHint } from "@/lib/leads/identity";
 
 let _client: { key: string; client: UnipileClient } | null = null;
@@ -43,11 +45,9 @@ export const deleteLinkedInAccount = async (unipileAccountId: string): Promise<v
   }
 };
 
-export interface AcceptedConnection {
-  linkedinUrl: string;
-  providerId: string;
-  acceptedAt: Date;
-}
+/** Relations per page for the first request; a starting value to confirm with a probe. */
+const RELATIONS_PAGE_LIMIT = 100;
+const RELATIONS_TIMEOUT_MS = 30_000;
 
 export interface IncomingMessage {
   senderProviderId: string;
@@ -173,16 +173,36 @@ export const sendConnectionRequest = async (
   return invitationResponseId(res);
 };
 
-// Get all current connections for an account and return ones that match our leads
-export const getAcceptedConnections = async (
-  accountId: string
-): Promise<AcceptedConnection[]> => {
-  const response = await (await getUnipileClient()).users.getAllRelations({ account_id: accountId });
-  return response.items.map((item) => ({
-    linkedinUrl: normalizeUrl(item.public_profile_url),
-    providerId: item.member_id,
-    acceptedAt: new Date(item.created_at),
-  }));
+/**
+ * One page of an account's 1st-degree connections, as profile slugs. The SDK
+ * takes `limit` on the first page and `cursor` on the next ones, never both
+ * (the cursor already carries the limit and a start index). Unipile's errors
+ * are mapped for the sync step: 429, 5xx, and a cursor it no longer accepts.
+ */
+export const getRelationsPage = async (
+  accountId: string,
+  cursor: string | null,
+  limit = RELATIONS_PAGE_LIMIT,
+): Promise<RelationsPage> => {
+  const client = await getUnipileClient();
+  type RelationsQuery = Parameters<UnipileClient["users"]["getAllRelations"]>[0];
+  const query = (cursor === null ? { account_id: accountId, limit } : { account_id: accountId, cursor }) as RelationsQuery;
+  // One request that never answers must not hold the whole job (and every
+  // other account's turn) for good.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Unipile relations request timed out")), RELATIONS_TIMEOUT_MS);
+  });
+  let response;
+  try {
+    response = await Promise.race([client.users.getAllRelations(query), timeout]);
+  } catch (error) {
+    throw mapRelationsError(error, cursor);
+  } finally {
+    clearTimeout(timer);
+  }
+  const { slugs, skipped } = slugsFromRelations(response.items);
+  return { slugs, skipped, nextCursor: response.cursor ?? null };
 };
 
 // Send a message — returns LinkedIn message ID if available
@@ -212,14 +232,6 @@ export const getNewMessages = async (
       text: msg.text ?? "",
       receivedAt: new Date(msg.created_at),
     }));
-};
-
-// Extracts the LinkedIn username slug from any format:
-// "janedoe42", "linkedin.com/in/janedoe42", "https://www.linkedin.com/in/janedoe42/"
-const normalizeUrl = (input: string): string => {
-  const trimmed = input.replace(/\/$/, "").trim().toLowerCase();
-  const match = trimmed.match(/linkedin\.com\/in\/([^/?#]+)/);
-  return match ? match[1]! : trimmed;
 };
 
 export interface LinkedInSearchResult {
@@ -366,5 +378,3 @@ export const createLinkedInHostedAuthLink = async ({
 
   return response.url;
 };
-
-export { normalizeUrl };

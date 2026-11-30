@@ -4,10 +4,17 @@
     "date": "2026-11-30",
     "placeholder": true,
     "title": {
-      "en": "LinkedIn accounts stay in step with Unipile",
-      "pt-BR": "Contas do LinkedIn em sincronia com o Unipile"
+      "en": "1st connection in Tables and LinkedIn accounts in step with Unipile",
+      "pt-BR": "1ª conexão nas Planilhas e contas do LinkedIn em sincronia com o Unipile"
     },
     "items": [
+      {
+        "type": "new",
+        "text": {
+          "en": "Tables: the new function 1st connection tells you, for each LinkedIn profile URL, whether the person is already a 1st-degree connection of one of your LinkedIn accounts: Yes, No, No LinkedIn (empty cell) or Not verifiable (not a public profile link). Add it from Add column, Functions, Extract; pick the account if you have more than one. It compares against a list of the account's connections kept in AgentSDR, so nothing is asked of LinkedIn for each row. The first load of a large network can take hours; until it finishes, the cells wait instead of answering No.",
+          "pt-BR": "Planilhas: a nova função 1ª conexão mostra, para cada URL de perfil do LinkedIn, se a pessoa já é conexão de 1º grau de uma das suas contas do LinkedIn: Sim, Não, Sem LinkedIn (célula vazia) ou Não verificável (não é um link de perfil público). Adicione em Adicionar coluna, Funções, Extrair; escolha a conta se tiver mais de uma. Ela compara com uma lista das conexões da conta guardada no AgentSDR, então nada é consultado no LinkedIn a cada linha. A primeira carga de uma rede grande pode levar horas; até terminar, as células aguardam em vez de responder Não."
+        }
+      },
       {
         "type": "fix",
         "text": {

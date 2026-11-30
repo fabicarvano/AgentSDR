@@ -98,6 +98,12 @@ The Schedule column shows "Any time" for an account without hours of its own, ev
 
 Beyond the daily limit, accounts send in short runs and then rest. Each run sends a few invitations with a gap between them, then the account waits before its next run. These numbers are organization-wide and are in [Sending rules](/workspace/sending-rules). The defaults and how the engine uses them are covered in [LinkedIn campaigns](/linkedin/campaigns).
 
+## Connections list
+
+When you add a [1st connection](/tables/functions#1st-connection) column to a table, AgentSDR reads that account's connections from Unipile and keeps them so rows can be checked without calling LinkedIn each time. For each connection it stores only the profile identifier (the last part of the profile URL), not the name, the date or any other data.
+
+The list is built the first time a column is created for the account, one page at a time with irregular gaps of roughly 5 to 10 minutes and only inside the account's [working hours](#working-hours); a large network can take hours. After that, each new connection is added when Unipile reports it, and the whole list is reviewed every 7 days. A connection is dropped only after it is missing from two reviews in a row. If the account is disconnected, the existing list keeps answering.
+
 ## Related
 
 <CardGroup cols={2}>

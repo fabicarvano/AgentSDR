@@ -4,7 +4,7 @@ const DOCS_URL = "https://github.com/fabicarvano/AgentSDR/blob/main/docs/tables/
 
 function action(
   definition: Pick<IntegrationActionDefinition, "key" | "name" | "description" | "tags" | "inputs" | "outputs"> &
-    Partial<Pick<IntegrationActionDefinition, "category" | "defaultOutputs">> & {
+    Partial<Pick<IntegrationActionDefinition, "category" | "defaultOutputs" | "accountParam">> & {
       handler: string;
     },
 ): IntegrationActionDefinition {
@@ -171,6 +171,27 @@ export const AGENTSERVICE: IntegrationDefinition = {
         { key: "slug", name: "Profile Slug", columnType: "text", example: "ada-lovelace" },
         { key: "profileUrl", name: "Profile URL", columnType: "url", example: "https://www.linkedin.com/in/ada-lovelace" },
       ],
+    }),
+    action({
+      // Reads the account's connection list kept in the database; the cell holds a stable code
+      // (yes, no, no_linkedin, not_verifiable) whose label is translated when shown.
+      key: "linkedin-first-connection",
+      name: "1st connection",
+      description: "Whether the person is a 1st-degree connection of one of your LinkedIn accounts.",
+      tags: ["linkedin", "connection", "network", "1st degree"],
+      handler: "linkedinFirstConnection",
+      category: "extract",
+      accountParam: { kind: "linkedin-account", key: "linkedinAccountId" },
+      inputs: [
+        cellInput({
+          key: "profile",
+          name: "LinkedIn URL",
+          description: "The LinkedIn profile URL of the person.",
+          acceptedColumnTypes: ["text", "url"],
+          example: "https://www.linkedin.com/in/ada-lovelace",
+        }),
+      ],
+      outputs: [{ key: "result", name: "1st connection", columnType: "text", example: "yes" }],
     }),
     action({
       key: "normalize-name",

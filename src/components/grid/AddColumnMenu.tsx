@@ -6,7 +6,14 @@ import { RiArrowDownSLine, RiArrowRightSLine } from "@remixicon/react";
 import type { ColumnType } from "@/lib/grid/types";
 import { COLUMN_TYPE_GROUPS } from "./columnTypes";
 import type { ActionCategory } from "@/lib/integrations/types";
-import { functionMenuGroups, isFunctionGroupKey, toggleFunctionGroup, type FunctionMenuItem } from "./functionMenu";
+import {
+  functionAvailability,
+  functionMenuGroups,
+  isFunctionGroupKey,
+  toggleFunctionGroup,
+  type FunctionMenuItem,
+  type LinkedinContext,
+} from "./functionMenu";
 
 const FUNCTION_GROUPS = functionMenuGroups();
 
@@ -51,6 +58,7 @@ export default function AddColumnMenu({
   const [mounted, setMounted] = useState(false);
   const [functionsOpen, setFunctionsOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<ReadonlySet<ActionCategory>>(new Set());
+  const [linkedin, setLinkedin] = useState<LinkedinContext | null>(null);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect resets/seeds local state when props or open state change; deriving during render would change timing
   useEffect(() => setMounted(true), []);
@@ -81,6 +89,20 @@ export default function AddColumnMenu({
   useEffect(() => {
     // The menu has a fixed maximum height: bring the list it just grew by into view.
     if (functionsOpen) functionsRef.current?.scrollIntoView({ block: "nearest" });
+  }, [functionsOpen]);
+
+  // What is connected on LinkedIn, asked when the list of functions opens. Until it answers (or if it cannot)
+  // every function is offered: the server checks again when the column is saved.
+  useEffect(() => {
+    if (!functionsOpen) return;
+    const controller = new AbortController();
+    void fetch("/api/grid/linkedin-accounts", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: LinkedinContext | null) => {
+        if (data && typeof data.unipileConnected === "boolean" && Array.isArray(data.accounts)) setLinkedin(data);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
   }, [functionsOpen]);
 
   if (!open || !mounted || !anchorRect) return null;
@@ -158,19 +180,30 @@ export default function AddColumnMenu({
                           )}
                           {groupOpen && (
                             <div className={titled ? "mb-1 ml-2 border-l border-stroke-soft-200 pl-1.5" : undefined}>
-                              {functionGroup.items.map((item) => (
-                                <button
-                                  key={`${item.integrationKey}.${item.action.key}`}
-                                  type="button"
-                                  onClick={() => {
-                                    onPickFunction(item.integrationKey, item.action.key);
-                                    onClose();
-                                  }}
-                                  className="block w-full truncate rounded-md px-2 py-[6px] text-left text-[13px] text-text-strong-950 transition hover:bg-bg-weak-50"
-                                >
-                                  {functionName(item)}
-                                </button>
-                              ))}
+                              {functionGroup.items.map((item) => {
+                                const availability = functionAvailability(item.action, linkedin);
+                                const reason = availability.available ? null : t(`functionDisabled.${availability.reason}`);
+                                return (
+                                  <button
+                                    key={`${item.integrationKey}.${item.action.key}`}
+                                    type="button"
+                                    disabled={!availability.available}
+                                    title={reason ?? undefined}
+                                    onClick={() => {
+                                      onPickFunction(item.integrationKey, item.action.key);
+                                      onClose();
+                                    }}
+                                    className={`block w-full rounded-md px-2 py-[6px] text-left text-[13px] transition ${
+                                      availability.available
+                                        ? "text-text-strong-950 hover:bg-bg-weak-50"
+                                        : "cursor-not-allowed text-text-disabled-300"
+                                    }`}
+                                  >
+                                    <span className="block truncate">{functionName(item)}</span>
+                                    {reason && <span className="mt-0.5 block text-[11px] leading-4 text-text-soft-400">{reason}</span>}
+                                  </button>
+                                );
+                              })}
                             </div>
                           )}
                         </div>

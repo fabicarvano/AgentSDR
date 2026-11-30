@@ -178,7 +178,7 @@ filled by whichever deployment's worker is live — test those after a deploy.
 
 | # | Operation | Pass when |
 |---|---|---|
-| N1 | Open Add column; click Functions | Functions is enabled and expands in place, with the groups Clean and standardize and Extract, both collapsed; each group opens on click, and 8 functions in all show once both are open |
+| N1 | Open Add column; click Functions | Functions is enabled and expands in place, with the groups Clean and standardize and Extract, both collapsed; each group opens on click, and 9 functions in all show once both are open |
 | N2 | Open the same menu from Insert column → Left and → Right; add a function | Functions expands the same way; the new column lands at the chosen position |
 | N3 | Pick Normalize CNPJ | One-screen panel opens with no account section; the Result section says the function column shows Normalized CNPJ; Valid CNPJ and Headquarters are listed, none ticked |
 | N4 | Map the input column, tick nothing else; Save & run 10 rows | One column is created and 10 rows are filled with the normalized CNPJ; no credits spent. Save works with no extra ticked |
@@ -192,6 +192,25 @@ filled by whichever deployment's worker is live — test those after a deploy.
 | N9 | Open Add enrichment | AgentService is not listed; there is no Functions tab |
 | N10 | `GET /api/grid/integrations/agentservice/connections` | Responds 404 |
 | N11 | Switch the language to pt-BR; open Add column | The item reads "Funções"; the groups read "Limpar e padronizar" and "Extrair" |
+
+## N1. Function: 1st connection
+
+Needs Unipile and at least one LinkedIn account. Use a test account, and keep the
+first load in mind: it reads pages roughly 5 to 10 minutes apart inside the account's
+working hours, so a large network takes hours.
+
+| # | Operation | Pass when |
+|---|---|---|
+| NC1 | With Unipile disconnected, open Add column → Functions → Extract | 1st connection is listed but disabled, with the reason written under it |
+| NC2 | Connect Unipile but link no LinkedIn account | Disabled, with a different reason |
+| NC3 | With one connected account, add the function | No account selector; that account is used; the column is named "1st connection - <account name>" |
+| NC4 | With two connected accounts, add the function twice, once per account | The selector shows; two independent columns with different names |
+| NC5 | Run a known case of each result: a real connection, a profile that is not a connection, an empty cell, a Sales Navigator link | Yes, No, No LinkedIn and Not verifiable, respectively |
+| NC6 | Also try a bare slug, a `/in/ACoAA...` link, free text and a company page | Each reads Not verifiable |
+| NC7 | While the first load is running | Cells with a profile URL stay in processing, never No; empty and Not verifiable cells answer at once |
+| NC8 | Wait for the first load to finish | The processing cells resolve to Yes or No without a reload |
+| NC9 | Switch the interface language to pt-BR and back | The four labels follow the language; the stored values do not change |
+| NC10 | Open Edit function on an existing 1st connection column | The account shows fixed and cannot be changed |
 
 ## Not in Tables yet (Clay parity gaps)
 

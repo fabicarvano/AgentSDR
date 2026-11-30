@@ -137,6 +137,17 @@ export const linkedInAccounts = pgTable("LinkedInAccount", {
   workEndTime: text("workEndTime"),
   workDays: text("workDays"),
   nextAllowedRun: timestamp("nextAllowedRun", { precision: 3, mode: "date" }),
+  /**
+   * The connection list behind the "1st connection" Table function
+   * (src/lib/linkedin/connections/): not_requested | pending | running |
+   * completed | failed. scripts/create-linkedin-account-connections.ts.
+   */
+  connectionsSyncStatus: text("connectionsSyncStatus").notNull().default("not_requested"),
+  connectionsSyncCursor: text("connectionsSyncCursor"),
+  connectionsSyncFailures: integer("connectionsSyncFailures").notNull().default(0),
+  connectionsSyncStartedAt: timestamp("connectionsSyncStartedAt", { precision: 3, mode: "date" }),
+  connectionsSyncedAt: timestamp("connectionsSyncedAt", { precision: 3, mode: "date" }),
+  connectionsSyncNextAt: timestamp("connectionsSyncNextAt", { precision: 3, mode: "date" }),
   createdAt: timestamp("createdAt", { precision: 3, mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updatedAt", { precision: 3, mode: "date" })
     .notNull()

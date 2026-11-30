@@ -20,6 +20,7 @@ export type PlatformJobName =
   | "linkedin-run-search-queue"
   | "linkedin-replay-webhooks"
   | "crm-auto-follow-ups"
+  | "linkedin-connections-sync"
   | "history-prune";
 
 export type PlatformJob = {
@@ -67,6 +68,17 @@ export const PLATFORM_JOBS: readonly PlatformJob[] = [
     schedule: everyMinutes(5),
     enabled: true,
     description: "Automatic CRM follow-ups, one per sending account at a time (sequences with automatic follow-ups on)",
+  },
+  {
+    // At most one page per account per run, and each account waits its own
+    // irregular 3-8 minutes (src/lib/linkedin/connections/syncStep.ts; seen from
+    // outside, 5-10, because it can only start on a run), so a run with
+    // nothing due asks Unipile for nothing. The weekly review of a
+    // finished list is decided there too, not by this schedule.
+    name: "linkedin-connections-sync",
+    schedule: everyMinutes(5),
+    enabled: true,
+    description: "LinkedIn connection lists for the \"1st connection\" Table function (one page per account, working hours apply)",
   },
   {
     name: "history-prune",
