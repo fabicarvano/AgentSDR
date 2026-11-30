@@ -153,7 +153,16 @@ export async function runSyncStep(state: ConnectionsSyncState, now: Date, deps: 
     };
   }
   return {
-    state: { ...state, status: "running", cursor: page.nextCursor, startedAt, nextAt: after(pageDelay(deps.random)) },
+    state: {
+      ...state,
+      status: "running",
+      cursor: page.nextCursor,
+      startedAt,
+      // A page read from a saved cursor is progress: earlier failures stop counting, so "failures" means failures
+      // in a row. The first page of a pass does not clear them, or a cursor refused again and again would loop.
+      failures: cursor !== null ? 0 : state.failures,
+      nextAt: after(pageDelay(deps.random)),
+    },
     seen: page.slugs,
     completed: false,
   };

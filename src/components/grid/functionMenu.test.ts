@@ -16,9 +16,9 @@ describe("Functions submenu", () => {
     expect(offered.sort()).toEqual(AGENTSERVICE.actions.map((action) => `agentservice.${action.key}`).sort());
   });
 
-  test("the domain actions are under Extract", () => {
+  test("the domain actions and the 1st connection check are under Extract", () => {
     const extract = groups.find((group) => group.category === "extract");
-    expect(extract?.items.map((item) => item.action.key)).toEqual(["site-domain", "company-domain-from-email"]);
+    expect(extract?.items.map((item) => item.action.key)).toEqual(["site-domain", "company-domain-from-email", "linkedin-first-connection"]);
   });
 
   test("every group shown has a title in the catalog", () => {

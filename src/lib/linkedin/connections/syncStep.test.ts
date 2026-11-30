@@ -128,6 +128,32 @@ describe("runSyncStep", () => {
     expect(out.state.status).toBe("running");
     expect(out.state.cursor).toBe("c6");
     expect(out.state.startedAt).toEqual(at(-86_400_000));
+    // A page read from the saved cursor is progress: the failures that came before it no longer count.
+    expect(out.state.failures).toBe(0);
+  });
+
+  test("a page read in the middle of a pass clears the failures: only failures in a row count", async () => {
+    const f = fetcher({ slugs: ["q"], skipped: 0, nextCursor: "c4" });
+    const s = state({ status: "running", cursor: "c3", failures: 2, startedAt: at(-1000), nextAt: at(-1) });
+    const out = await runSyncStep(s, NOW, { ...f, random: () => 0 });
+    expect(out.state.failures).toBe(0);
+  });
+
+  test("the first page of a pass does not clear them: a cursor refused again and again cannot hide behind page one", async () => {
+    const f = fetcher({ slugs: ["q"], skipped: 0, nextCursor: "c2" });
+    const s = state({ status: "running", cursor: null, failures: MAX_CURSOR_RESTARTS, startedAt: at(-1000), nextAt: at(-1) });
+    const out = await runSyncStep(s, NOW, { ...f, random: () => 0 });
+    expect(f.calls).toEqual([null]);
+    expect(out.state.failures).toBe(MAX_CURSOR_RESTARTS);
+  });
+
+  test("a rate limit after many good pages is one failure, not the third", async () => {
+    const f = fetcher(new RelationsRateLimitError());
+    // Two cursor restarts early on, then dozens of pages read (which cleared the count), then one 429.
+    const s = state({ status: "running", cursor: "c40", failures: 0, startedAt: at(-1000), nextAt: at(-1) });
+    const out = await runSyncStep(s, NOW, { ...f, random: () => 0 });
+    expect(out.state.failures).toBe(1);
+    expect(out.state.nextAt).toEqual(at(BACKOFF_FIRST_MS));
   });
 
   test("an expired cursor restarts the pass from the beginning, without a second request now, and counts as a failure", async () => {

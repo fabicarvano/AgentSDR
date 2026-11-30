@@ -108,6 +108,7 @@
         "connectFirst": "Connect a {provider} account first.",
         "providerFallback": "provider",
         "selectColumnFor": "Select a compatible column for {name}.",
+        "chooseAccount": "Choose the LinkedIn account for this column.",
         "minFilters": "Add and map at least {count, plural, one {# search filter} other {# search filters}}.",
         "selectOutput": "Select at least one output column.",
         "noRowsToRun": "There are no rows on this page to run. Use Save, then run once rows are loaded.",
@@ -201,7 +202,14 @@
         "inputTitle": "Input",
         "outputsTitle": "Result",
         "outputsIntro": "The function column shows {name}. Tick other results to add them as extra columns.",
-        "singleResult": "The function column shows {name}. This function has no other results."
+        "singleResult": "The function column shows {name}. This function has no other results.",
+        "account": {
+          "title": "LinkedIn account",
+          "intro": "The list of connections of this account is what the column compares each person with.",
+          "placeholder": "Choose an account",
+          "fixed": "{name} (the account cannot be changed after the column is created)",
+          "none": "No LinkedIn account is linked. Link one in Settings → LinkedIn to use this function."
+        }
       }
     },
     "ai": {

@@ -80,7 +80,29 @@ export type EnrichmentDraft = {
   delaySeconds: number;
   afterColumnId?: string;
   beforeColumnId?: string;
+  /** What a function asks for besides its columns: the LinkedIn account, by id, under the key its definition names. */
+  params?: Record<string, string>;
 };
+
+/** The LinkedIn accounts the dialog may offer: connected ones, by id and the name shown. */
+export type AccountOption = { id: string; name: string };
+
+/**
+ * The account a new column of a function will work on. The picker shows only
+ * when there is a real choice (more than one account); a single account is
+ * used without asking; none means the function cannot be saved. A pick that is
+ * no longer among the accounts counts as no pick.
+ */
+export function accountChoice(
+  action: Pick<IntegrationActionDefinition, "accountParam">,
+  accounts: readonly AccountOption[],
+  pickedId: string,
+): { needed: boolean; showPicker: boolean; effectiveId: string | null } {
+  if (!action.accountParam) return { needed: false, showPicker: false, effectiveId: null };
+  if (accounts.length === 0) return { needed: true, showPicker: false, effectiveId: null };
+  if (accounts.length === 1) return { needed: true, showPicker: false, effectiveId: accounts[0]!.id };
+  return { needed: true, showPicker: true, effectiveId: accounts.some((account) => account.id === pickedId) ? pickedId : null };
+}
 
 /** The body of POST/PATCH /api/grid/tables/:id/enrichments. */
 export function enrichmentRequestBody(draft: EnrichmentDraft) {
@@ -88,6 +110,8 @@ export function enrichmentRequestBody(draft: EnrichmentDraft) {
     integrationKey: draft.integrationKey,
     actionKey: draft.actionKey,
     columnId: draft.columnId,
+    // Only for a function that asks for settings: every other request keeps the body it always had.
+    ...(draft.params ? { params: draft.params } : {}),
     connectionId: draft.connectionId || undefined,
     inputs: Object.fromEntries(Object.entries(draft.inputs).filter(([, columnKey]) => Boolean(columnKey))),
     selectedOutputs: [...draft.outputs],

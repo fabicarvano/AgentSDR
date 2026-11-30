@@ -32,3 +32,34 @@ describe("enrichmentNamesFrom", () => {
     expect(enrichmentNamesFrom(lookup({}), "apollo", action)).toEqual({ outputs: {} });
   });
 });
+
+describe("enrichmentNamesFrom, a column named after an account", () => {
+  const first = { key: "linkedin-first-connection", outputs: [{ key: "result" }] };
+  /** Like next-intl: {placeholders} are filled from the values given. */
+  function withValues(messages: Record<string, string>): NameLookup {
+    const t = (key: string, values?: Record<string, string>) =>
+      (messages[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => values?.[name] ?? `{${name}}`);
+    return Object.assign(t, { has: (key: string) => key in messages });
+  }
+  const t = withValues({
+    "agentservice.actions.linkedin-first-connection.name": "1ª conexão",
+    "agentservice.actions.linkedin-first-connection.columnName": "1ª conexão - {account}",
+  });
+
+  test("the column name carries the account, in the language of whoever creates it", () => {
+    expect(enrichmentNamesFrom(t, "agentservice", first, { account: "Ana Lima" }).action).toBe("1ª conexão - Ana Lima");
+  });
+
+  test("without an account the plain action name stays", () => {
+    expect(enrichmentNamesFrom(t, "agentservice", first).action).toBe("1ª conexão");
+  });
+
+  test("an action with no account-based name keeps its plain name even when an account is given", () => {
+    const plain = withValues({ "agentservice.actions.normalize-cnpj.name": "Normalizar CNPJ" });
+    expect(enrichmentNamesFrom(plain, "agentservice", action, { account: "Ana Lima" }).action).toBe("Normalizar CNPJ");
+  });
+
+  test("the account name is used as it is: it is the person's data, not text to translate", () => {
+    expect(enrichmentNamesFrom(t, "agentservice", first, { account: "{account} & Co" }).action).toBe("1ª conexão - {account} & Co");
+  });
+});

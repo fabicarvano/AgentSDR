@@ -6,6 +6,8 @@ icon: "wand-sparkles"
 
 Functions clean and standardize the data already in a table. They run inside AgentSDR and call no outside provider, so they are always available, cost nothing and never spend credits. There is no account to choose or connect. You add one from the **Add column** menu, under **Functions**, map the input to a column and, if you want more than the main result, choose extra columns. A function is one column that shows its main result; each extra result you tick becomes its own column.
 
+The one exception is [1st connection](#1st-connection), which compares a profile with a LinkedIn account's connections and so needs Unipile connected and a LinkedIn account linked.
+
 A value that cannot be cleaned is not an error. The row finishes with an empty result and, where there is one, a **Valid** column set to false, so one bad row never stops the run. An empty cell counts as a value that cannot be cleaned: the result is empty and **Valid** is false.
 
 ## Add a function
@@ -37,6 +39,7 @@ Columns created with AgentService before Functions existed are not migrated. The
 | Clean and standardize | **Normalize job title** | Job title (text) | Seniority Level, Level Code |
 | Extract | **Domain from website** | Website (text or URL) | Domain |
 | Extract | **Company domain from email** | Email (text) | Company Domain |
+| Extract | **1st connection** | LinkedIn profile URL (text or URL), and a LinkedIn account | Yes, No, No LinkedIn or Not verifiable |
 
 ### Normalize phone
 
@@ -102,3 +105,38 @@ Reads a job title in Portuguese or English and returns one seniority level, igno
 - Whole words only: `Gerenciamento de Projetos` and `Diretoria` alone are `unknown`.
 - An empty title gives an empty result.
 - `Owner`, `Partner` and `Lead` are not read as levels, because of titles like `Product Owner` and `Lead Developer`.
+
+### 1st connection
+
+Tells you whether a person is already a 1st-degree connection of one of your LinkedIn accounts, so you can separate people you can message from people who need a connection request first. It is under **Add column**, **Functions**, **Extract**.
+
+Unlike the other functions it needs two things: Unipile connected for your organization, and at least one LinkedIn account linked and connected (see [LinkedIn accounts](/linkedin/accounts)). If either is missing, the function still appears in the list but is disabled, with the reason written under it.
+
+**Setup**
+
+- **Input:** the column that holds the LinkedIn profile URL.
+- **Account:** the LinkedIn account to check against. The selector only shows when there is more than one account; with a single account, that one is used.
+- The default column name is `1st connection - <account name>` (in pt-BR, `1ª conexão - <account name>`). There is one column per account, so to check two accounts add the function twice.
+- The account of a column cannot be changed after it is created. In **Edit function** it is shown fixed. To check another account, add a new column.
+
+**Results**
+
+Each cell holds one value:
+
+| Result | Meaning |
+|---|---|
+| **Yes** | The profile is in the account's connections list. |
+| **No** | The input is a valid public profile URL and is not in the list. |
+| **No LinkedIn** | The input cell is empty. |
+| **Not verifiable** | The cell has content that is not a public profile URL: a bare slug, a Sales Navigator link, a `/in/ACoAA...` link (an internal id), free text or a company page. |
+
+The values are stored as the stable codes `yes`, `no`, `no_linkedin` and `not_verifiable`. The label follows the interface language of whoever is looking, so the same cell reads **Yes** in English and the translated label in pt-BR.
+
+**How it works**
+
+The account's connections list is read from Unipile and kept in AgentSDR. For each connection only the profile identifier is stored (the last part of the profile URL): no name, date or other data. Each row is then compared against that stored list locally, with no call to LinkedIn or Unipile per row.
+
+- **First load.** It starts when the first column of this function is created for the account. Pages are read one at a time, at an irregular interval of roughly 5 to 10 minutes, and only inside the account's working hours (see [Sending rules](/workspace/sending-rules)). If Unipile answers with a rate limit or a server error, the load stops at once and resumes later: it waits 6 hours after the first failure and 24 hours after each one after that. A large network can take hours.
+- **While the first load runs.** Cells with a profile URL stay in processing. They never answer **No** from an incomplete list. Empty cells (**No LinkedIn**) and **Not verifiable** cells answer immediately.
+- **Staying current.** Each new connection is added when Unipile sends its `new_relation` webhook, as long as the webhook carries the verified secret and the public profile URL. A full review of the list runs every 7 days. A connection is removed only after it is missing from two reviews in a row. While a review runs, the previous list keeps answering.
+- **If something breaks.** If the account is disconnected or Unipile is turned off, the column keeps answering from the list it already has. If there is no list yet, the cell shows an error. This also happens after 3 failures in a row without ever completing, or after waiting 3 days. Run the column again once the problem is fixed.

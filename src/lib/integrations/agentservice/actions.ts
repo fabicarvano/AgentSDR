@@ -2,6 +2,9 @@ import "server-only";
 
 import type { CellResult } from "@/lib/grid/types";
 import { organizationPhoneCountry } from "@/lib/calls/phone.server";
+import { connectionsStateOf, requestConnectionsSync, slugsInList } from "@/lib/linkedin/connections/store.server";
+import { isPlatformConnected } from "@/lib/platform/credentials";
+import { runFirstConnection } from "./firstConnection";
 import type { IntegrationActionHandler, IntegrationActionHandlers } from "../server/types";
 import { mapConfiguredOutputs } from "../server/helpers";
 import {
@@ -70,6 +73,18 @@ export const AGENTSERVICE_HANDLERS = {
     const result = normalizeLinkedinCell(String(context.inputs.profile ?? ""));
     return finish(context, result.slug, result, started);
   },
+  "agentservice.linkedinFirstConnection": (context) =>
+    runFirstConnection(context, {
+      now: () => new Date(),
+      random: Math.random,
+      loadAccount: async (accountId) => {
+        const state = await connectionsStateOf(accountId);
+        return state ? { status: state.accountStatus, sync: state } : null;
+      },
+      unipileConnected: () => isPlatformConnected("unipile"),
+      requestSync: requestConnectionsSync,
+      isInList: async (accountId, slug) => (await slugsInList(accountId, [slug])).has(slug),
+    }),
   "agentservice.normalizeName": async (context) => {
     const started = Date.now();
     const result = normalizeNameCell(String(context.inputs.name ?? ""));

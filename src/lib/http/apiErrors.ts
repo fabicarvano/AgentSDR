@@ -33,6 +33,11 @@ export const API_ERROR_CODES = [
   "unsupportedColumnType",
   // Tables (grid).
   "tableNotFound",
+  // A column that works on a LinkedIn account (src/lib/grid/enrichmentParams.ts).
+  "linkedinUnipileOff",
+  "linkedinNoAccount",
+  "linkedinChooseAccount",
+  "linkedinAccountUnavailable",
   "workbookNotFound",
   "allColumnsSkipped",
   "cellUpdateCount",

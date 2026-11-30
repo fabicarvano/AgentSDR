@@ -198,6 +198,10 @@
       "functionGroups": {
         "normalize": "Clean and standardize",
         "extract": "Extract"
+      },
+      "functionDisabled": {
+        "unipile_off": "Connect Unipile in Settings → LinkedIn to use this function.",
+        "no_account": "Link a LinkedIn account in Settings → LinkedIn to use this function."
       }
     }
   }
