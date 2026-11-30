@@ -9,6 +9,10 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-30
+
+Upgrading from 0.5.1 needs no database migration.
+
 ### Changed
 
 - **Functions in Tables.** The AgentService actions are no longer listed as an
@@ -20,7 +24,9 @@ Each release lists the database migrations it needs; see
   function no longer forces a second column. Existing AgentService columns are not
   migrated: they keep running and now show the function icon, the "Function"
   type and "Edit function". `GET`/`POST /api/grid/integrations/agentservice/connections`
-  answer 404, since a function has no account to list or add.
+  answer 404, since a function has no account to list or add. The groups of
+  the Functions menu (Clean and standardize, Extract) start collapsed and open
+  with an arrow.
 
 ## [0.5.1] - 2026-11-27
 
