@@ -194,6 +194,9 @@
         "readyNow": "Ready now",
         "moreActions": "More actions for {name}",
         "reconnectAccount": "Reconnect account",
+        "disconnectAccount": "Disconnect account",
+        "disconnectConfirm": "Disconnect {name}? The account is removed from Unipile and stops sending. Its campaigns and history stay, and you can reconnect it later.",
+        "disconnectFailed": "Could not disconnect the account",
         "editHours": "Edit working hours",
         "setHours": "Set working hours",
         "dailyLimit": "Daily request limit"

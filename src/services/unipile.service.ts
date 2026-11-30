@@ -27,6 +27,22 @@ export interface LinkedInAccountInfo {
   status: "CONNECTED" | "DISCONNECTED";
 }
 
+/** True while Unipile still lists this account id (the id stored as linkedinId). */
+export const unipileHasAccount = async (unipileAccountId: string): Promise<boolean> =>
+  (await getLinkedInAccounts()).some((a) => a.linkedinId === unipileAccountId);
+
+/**
+ * Removes the account from Unipile (the LinkedIn session ends there). An
+ * account Unipile no longer lists counts as already removed.
+ */
+export const deleteLinkedInAccount = async (unipileAccountId: string): Promise<void> => {
+  try {
+    await (await getUnipileClient()).account.delete(unipileAccountId);
+  } catch (err) {
+    if (await unipileHasAccount(unipileAccountId)) throw err;
+  }
+};
+
 export interface AcceptedConnection {
   linkedinUrl: string;
   providerId: string;

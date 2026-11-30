@@ -9,6 +9,12 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+### Added
+- LinkedIn: "Disconnect account" in the account menu removes the account from Unipile and marks it disconnected here, keeping campaigns and history.
+
+### Fixed
+- LinkedIn: an account removed in Unipile is now marked disconnected on the next sync instead of staying connected. Reconnecting such an account links a new Unipile account to the same row.
+
 ## [0.5.2] - 2026-11-30
 
 Upgrading from 0.5.1 needs no database migration.
