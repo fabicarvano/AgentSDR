@@ -11,8 +11,8 @@
       {
         "type": "improvement",
         "text": {
-          "en": "Tables: the AgentService actions are now Functions. Add one from Add column, Functions, with no account to pick. Columns you already have keep working and show as functions.",
-          "pt-BR": "Planilhas: as ações do AgentService agora são Funções. Adicione uma em Adicionar coluna, Funções, sem escolher conta. As colunas que você já tem continuam funcionando e aparecem como funções."
+          "en": "Tables: the AgentService actions are now Functions. Add one from Add column, Functions, with no account to pick. A function is one column that shows its result; other results are optional extra columns. Columns you already have keep working and show as functions.",
+          "pt-BR": "Planilhas: as ações do AgentService agora são Funções. Adicione uma em Adicionar coluna, Funções, sem escolher conta. Uma função é uma coluna só, que mostra o resultado; os outros resultados são colunas extras opcionais. As colunas que você já tem continuam funcionando e aparecem como funções."
         }
       }
     ]

@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { RiArrowDownSLine, RiArrowRightSLine } from "@remixicon/react";
 import type { ColumnType } from "@/lib/grid/types";
 import { COLUMN_TYPE_GROUPS } from "./columnTypes";
-import { functionMenuGroups, isFunctionGroupKey, type FunctionMenuItem } from "./functionMenu";
+import type { ActionCategory } from "@/lib/integrations/types";
+import { functionMenuGroups, isFunctionGroupKey, toggleFunctionGroup, type FunctionMenuItem } from "./functionMenu";
 
 const FUNCTION_GROUPS = functionMenuGroups();
 
@@ -49,6 +50,7 @@ export default function AddColumnMenu({
   const functionsRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [functionsOpen, setFunctionsOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<ActionCategory>>(new Set());
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect resets/seeds local state when props or open state change; deriving during render would change timing
   useEffect(() => setMounted(true), []);
@@ -57,6 +59,7 @@ export default function AddColumnMenu({
     if (!open) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- the list starts closed each time the menu opens
       setFunctionsOpen(false);
+      setOpenGroups(new Set());
       return;
     }
 
@@ -109,6 +112,7 @@ export default function AddColumnMenu({
                   onClick={() => {
                     if (!m.available) return;
                     if (isFunctions) {
+                      if (functionsOpen) setOpenGroups(new Set());
                       setFunctionsOpen((value) => !value);
                       return;
                     }
@@ -133,29 +137,45 @@ export default function AddColumnMenu({
                 </button>
                 {isFunctions && functionsOpen && (
                   <div ref={functionsRef} className="mb-1 ml-[21px] border-l border-stroke-soft-200 pl-1.5">
-                    <p className="px-2 pb-1 pt-1.5 text-[11px] leading-4 text-text-sub-600">{t("functionsHint")}</p>
-                    {FUNCTION_GROUPS.map((functionGroup) => (
-                      <div key={functionGroup.category}>
-                        {isFunctionGroupKey(functionGroup.category) && (
-                          <p className="px-2 pb-0.5 pt-2 text-[11px] font-semibold uppercase tracking-wide text-text-soft-400">
-                            {t(`functionGroups.${functionGroup.category}`)}
-                          </p>
-                        )}
-                        {functionGroup.items.map((item) => (
-                          <button
-                            key={`${item.integrationKey}.${item.action.key}`}
-                            type="button"
-                            onClick={() => {
-                              onPickFunction(item.integrationKey, item.action.key);
-                              onClose();
-                            }}
-                            className="block w-full truncate rounded-md px-2 py-[6px] text-left text-[13px] text-text-strong-950 transition hover:bg-bg-weak-50"
-                          >
-                            {functionName(item)}
-                          </button>
-                        ))}
-                      </div>
-                    ))}
+                    {FUNCTION_GROUPS.map((functionGroup) => {
+                      const { category } = functionGroup;
+                      const titled = isFunctionGroupKey(category);
+                      const groupOpen = !titled || openGroups.has(category);
+                      return (
+                        <div key={functionGroup.category}>
+                          {titled && (
+                            <button
+                              type="button"
+                              aria-expanded={groupOpen}
+                              onClick={() => setOpenGroups((current) => toggleFunctionGroup(current, category))}
+                              className="flex w-full items-center gap-1.5 rounded-md px-2 py-[6px] text-left text-[13px] text-text-strong-950 transition hover:bg-bg-weak-50"
+                            >
+                              <span className="min-w-0 flex-1 truncate">{t(`functionGroups.${category}`)}</span>
+                              {groupOpen
+                                ? <RiArrowDownSLine className="size-4 shrink-0 text-text-soft-400" />
+                                : <RiArrowRightSLine className="size-4 shrink-0 text-text-soft-400" />}
+                            </button>
+                          )}
+                          {groupOpen && (
+                            <div className={titled ? "mb-1 ml-2 border-l border-stroke-soft-200 pl-1.5" : undefined}>
+                              {functionGroup.items.map((item) => (
+                                <button
+                                  key={`${item.integrationKey}.${item.action.key}`}
+                                  type="button"
+                                  onClick={() => {
+                                    onPickFunction(item.integrationKey, item.action.key);
+                                    onClose();
+                                  }}
+                                  className="block w-full truncate rounded-md px-2 py-[6px] text-left text-[13px] text-text-strong-950 transition hover:bg-bg-weak-50"
+                                >
+                                  {functionName(item)}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

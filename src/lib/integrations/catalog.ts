@@ -79,11 +79,26 @@ export function isFunctionKey(integrationKey: string | null | undefined): boolea
   return definition ? integrationKind(definition) === "function" : false;
 }
 
-/** The outputs ticked when a function is first added: the action's own list, or its first two. */
+/**
+ * The result a function column shows in its own cells: the first output of the action. Every function handler
+ * returns that field as the cell value, so no handler changes and the first output needs no column of its own.
+ */
+export function mainOutput<T extends { key: string }>(action: { outputs: T[] }): T | null {
+  return action.outputs[0] ?? null;
+}
+
+/** The outputs of a function that are optional extra columns: everything except the main result. */
+export function extraOutputs<T extends { key: string }>(action: { outputs: T[] }): T[] {
+  return action.outputs.slice(1);
+}
+
+/**
+ * The extra columns ticked when a function is first added: the action's own list, without its main result.
+ * None when the action declares none: one function is then one column.
+ */
 export function defaultOutputKeys(action: Pick<IntegrationActionDefinition, "outputs" | "defaultOutputs">): string[] {
-  const known = new Set(action.outputs.map((output) => output.key));
-  const declared = (action.defaultOutputs ?? []).filter((key) => known.has(key));
-  return declared.length ? declared : action.outputs.slice(0, 2).map((output) => output.key);
+  const extras = new Set(extraOutputs(action).map((output) => output.key));
+  return (action.defaultOutputs ?? []).filter((key) => extras.has(key));
 }
 
 export function getIntegration(key: string): IntegrationDefinition | null {

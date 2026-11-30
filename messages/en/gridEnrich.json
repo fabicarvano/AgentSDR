@@ -198,10 +198,10 @@
       },
       "functionMode": {
         "actionLine": "Function · {name}",
-        "subtitle": "Clean and standardize data inside AgentSDR. No account, no credits.",
         "inputTitle": "Input",
-        "outputsTitle": "Columns to create",
-        "outputsIntro": "The function runs once per row. Each result you pick becomes its own column."
+        "outputsTitle": "Result",
+        "outputsIntro": "The function column shows {name}. Tick other results to add them as extra columns.",
+        "singleResult": "The function column shows {name}. This function has no other results."
       }
     },
     "ai": {

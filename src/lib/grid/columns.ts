@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { currentOrganizationId, inOrg } from "@/lib/tenancy/scope";
 import { inOrgTables, tableInOrganization } from "./scope";
 import { gridColumns, gridJobs, gridRows, gridTables, type GridColumn } from "./schema";
-import { getIntegrationAction } from "@/lib/integrations/catalog";
+import { getIntegrationAction, isFunctionKey } from "@/lib/integrations/catalog";
 import { getAiModel, promptColumnKeys } from "@/lib/ai/catalog";
 import type {
   AiConfig,
@@ -205,7 +205,8 @@ export function validateColumnConfig(
     }
 
     const selectedOutputs = Object.keys(enrichment.outputs ?? {});
-    if (!selectedOutputs.length) throw new Error("Select at least one output");
+    // A function column shows its main result itself: zero extra output columns is a valid state.
+    if (!selectedOutputs.length && !isFunctionKey(enrichment.integrationKey)) throw new Error("Select at least one output");
     const knownOutputs = new Set(action.outputs.map((output) => output.key));
     if (selectedOutputs.some((key) => !knownOutputs.has(key) && !isResponseOutputKey(key))) {
       throw new Error("The enrichment contains an unknown output");

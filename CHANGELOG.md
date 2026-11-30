@@ -14,8 +14,10 @@ Each release lists the database migrations it needs; see
 - **Functions in Tables.** The AgentService actions are no longer listed as an
   integration in the enrichment dialog. They are the **Functions** entry of the
   Add column menu (and of Insert left/right): pick a function, map its input,
-  choose the columns to create and save, on one screen with no account step.
-  The first results come ticked. Existing AgentService columns are not
+  choose the extra columns you want and save, on one screen with no account step.
+  A function is one column that shows its main result (for example the
+  normalized phone); the other results are optional extra columns, so a
+  function no longer forces a second column. Existing AgentService columns are not
   migrated: they keep running and now show the function icon, the "Function"
   type and "Edit function". `GET`/`POST /api/grid/integrations/agentservice/connections`
   answer 404, since a function has no account to list or add.

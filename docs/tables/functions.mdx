@@ -4,22 +4,24 @@ description: "Clean phones, emails, domains, LinkedIn profiles, names, CNPJ numb
 icon: "wand-sparkles"
 ---
 
-Functions clean and standardize the data already in a table. They run inside AgentSDR and call no outside provider, so they are always available, cost nothing and never spend credits. There is no account to choose or connect. You add one from the **Add column** menu, under **Functions**, map the input to a column and choose the results you want. Each result becomes its own column.
+Functions clean and standardize the data already in a table. They run inside AgentSDR and call no outside provider, so they are always available, cost nothing and never spend credits. There is no account to choose or connect. You add one from the **Add column** menu, under **Functions**, map the input to a column and, if you want more than the main result, choose extra columns. A function is one column that shows its main result; each extra result you tick becomes its own column.
 
 A value that cannot be cleaned is not an error. The row finishes with an empty result and, where there is one, a **Valid** column set to false, so one bad row never stops the run. An empty cell counts as a value that cannot be cleaned: the result is empty and **Valid** is false.
 
 ## Add a function
 
 1. Open the **Add column** menu and click **Functions**. The item expands in place. The same menu opens from **More column types...**, from the empty **+ Add column** header and from **Insert column**, then **Left** or **Right**, in a column's menu.
-2. Pick a function. They are listed in two groups: **Clean and standardize** and **Extract**.
+2. The functions are in two groups, **Clean and standardize** and **Extract**. Click a group to open it, then pick a function.
 3. Fill in the panel, which is a single screen:
    - **Input:** choose the column each input reads from.
-   - **Columns to create:** tick the results you want. The first two are already ticked. For **Normalize name**, **First Name** and **Last Name** are ticked.
+   - **Result:** the function column itself shows the first result (for example **Normalized Phone**). Tick any other results you also want as separate extra columns. None is required, so a function can be one column. For **Normalize name**, **Last Name** is ticked.
    - **Run settings:** **Auto-run** and an optional run condition, as in an [enrichment](/tables/enrichment).
 
    Then click **Save without running** or **Save & run 10 rows**.
 
 To change a function later, open the column's menu and click **Edit function**. The same panel opens. In the column's menu the type reads **Function**, and the header shows the function icon instead of a provider logo.
+
+To remove an extra column, delete it from its own menu: the function column stays. Deleting the function column also removes the extra columns it created, and asks you to confirm first.
 
 Columns created with AgentService before Functions existed are not migrated. They keep running and now show as functions.
 
