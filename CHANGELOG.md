@@ -18,6 +18,7 @@ run again.
 
 ### Added
 
+- LinkedIn: "Disconnect account" in the account menu removes the account from Unipile and marks it disconnected here, keeping campaigns and history.
 - **1st connection function in Tables.** Tells, for each LinkedIn profile URL,
   whether the person is a 1st-degree connection of one of your LinkedIn
   accounts: `Yes`, `No`, `No LinkedIn` (empty cell) or `Not verifiable` (not a
@@ -31,6 +32,10 @@ run again.
   and fully reviewed every 7 days (a connection leaves only after missing two
   reviews in a row). Until the first load finishes, cells wait instead of
   answering `No`.
+
+### Fixed
+
+- LinkedIn: an account removed in Unipile is now marked disconnected on the next sync instead of staying connected. Reconnecting such an account links a new Unipile account to the same row.
 
 ## [0.5.2] - 2026-11-30
 

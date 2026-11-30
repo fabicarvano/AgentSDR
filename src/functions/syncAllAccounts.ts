@@ -1,8 +1,9 @@
 import { isPlatformConnected } from "@/lib/platform/credentials";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { linkedInAccounts } from "@/lib/linkedin/schema";
 import { getLinkedInAccounts, getProfile } from "@/services/unipile.service";
+import { staleAccountIds } from "@/lib/linkedin/staleAccounts";
 import { serializeError } from "@/lib/linkedin/serializeError";
 import {
   DEFAULT_WORK_DAYS,
@@ -48,8 +49,9 @@ const syncOrganizationAccounts = async (): Promise<void> => {
 
   if (accounts.length === 0) {
     console.log("[syncAllAccounts] No LinkedIn accounts found in Unipile");
-    return;
   }
+
+  const seenIds = new Set<string>();
 
   for (const acc of accounts) {
     const status = acc.status === "CONNECTED" ? ("CONNECTED" as const) : ("DISCONNECTED" as const);
@@ -116,6 +118,7 @@ const syncOrganizationAccounts = async (): Promise<void> => {
       savedId = created.id;
     }
 
+    seenIds.add(savedId);
     console.log(`[syncAllAccounts] ${acc.username} (${acc.linkedinId}) — ${status}`);
 
     // Fetch own profile picture + headline only when not yet stored
@@ -141,6 +144,21 @@ const syncOrganizationAccounts = async (): Promise<void> => {
         console.error(`[syncAllAccounts] Failed to fetch own profile for ${acc.username}: ${serializeError(err)}`);
       }
     }
+  }
+
+  // An account removed from Unipile is never listed again, so the loop above
+  // cannot see it: mark it disconnected so it stops being selectable.
+  const rows = await db
+    .select({ id: linkedInAccounts.id, status: linkedInAccounts.status })
+    .from(linkedInAccounts)
+    .where(inOrg(linkedInAccounts));
+  const stale = staleAccountIds(rows, seenIds);
+  if (stale.length > 0) {
+    await db
+      .update(linkedInAccounts)
+      .set({ status: "DISCONNECTED" })
+      .where(and(inOrg(linkedInAccounts), inArray(linkedInAccounts.id, stale)));
+    console.log(`[syncAllAccounts] ${stale.length} account(s) no longer in Unipile — marked DISCONNECTED`);
   }
 
   console.log(`[syncAllAccounts] Synced ${accounts.length} account(s)`);
