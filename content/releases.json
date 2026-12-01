@@ -4,8 +4,8 @@
     "date": "2026-11-30",
     "placeholder": true,
     "title": {
-      "en": "LinkedIn accounts in step with Unipile, and 1st connection in Tables",
-      "pt-BR": "Contas do LinkedIn em sincronia com o Unipile e 1ª conexão nas Planilhas"
+      "en": "LinkedIn accounts in step with Unipile, 1st connection and Brasília time",
+      "pt-BR": "Contas do LinkedIn em sincronia com o Unipile, 1ª conexão e horário de Brasília"
     },
     "items": [
       {
@@ -27,6 +27,13 @@
         "text": {
           "en": "Tables: the new function 1st connection tells you, for each LinkedIn profile URL, whether the person is already a 1st-degree connection of one of your LinkedIn accounts: Yes, No, No LinkedIn (empty cell) or Not verifiable (not a public profile link). Add it from Add column, Functions, Extract; pick the account if you have more than one. It compares against a list of the account's connections kept in AgentSDR, so nothing is asked of LinkedIn for each row. The first load of a large network can take hours; until it finishes, the cells wait instead of answering No.",
           "pt-BR": "Planilhas: a nova função 1ª conexão mostra, para cada URL de perfil do LinkedIn, se a pessoa já é conexão de 1º grau de uma das suas contas do LinkedIn: Sim, Não, Sem LinkedIn (célula vazia) ou Não verificável (não é um link de perfil público). Adicione em Adicionar coluna, Funções, Extrair; escolha a conta se tiver mais de uma. Ela compara com uma lista das conexões da conta guardada no AgentSDR, então nada é consultado no LinkedIn a cada linha. A primeira carga de uma rede grande pode levar horas; até terminar, as células aguardam em vez de responder Não."
+        }
+      },
+      {
+        "type": "fix",
+        "text": {
+          "en": "LinkedIn accounts: working hours can now be set in Brasília time (America/Sao_Paulo). The list of time zones had none from Brazil, so an account's hours could only be set in other countries' time.",
+          "pt-BR": "Contas do LinkedIn: o horário de trabalho agora pode ser definido no horário de Brasília (America/Sao_Paulo). A lista de fusos horários não tinha nenhum do Brasil, então o horário de uma conta só podia ser definido no horário de outros países."
         }
       }
     ]

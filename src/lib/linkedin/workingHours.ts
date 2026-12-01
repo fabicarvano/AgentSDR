@@ -20,6 +20,25 @@ const WEEKDAY_FROM_SHORT: Record<string, number> = {
 
 /** Mon–Sat (1–6), 9:00–18:00 India (IST) */
 export const DEFAULT_WORK_TIMEZONE = "Asia/Kolkata";
+
+/** The time zones an account's working hours can be set in, as the Accounts screen lists them. */
+export const WORK_TIMEZONES: readonly string[] = [
+  "America/Sao_Paulo",
+  "Asia/Kolkata",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+  "America/Toronto",
+  "Europe/London",
+  "Europe/Paris",
+  "Europe/Berlin",
+  "Asia/Dubai",
+  "Asia/Singapore",
+  "Asia/Tokyo",
+  "Australia/Sydney",
+  "UTC",
+];
 export const DEFAULT_WORK_DAYS = "1,2,3,4,5,6";
 export const DEFAULT_WORK_START = "09:00";
 export const DEFAULT_WORK_END = "18:00";

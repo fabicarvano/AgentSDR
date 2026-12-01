@@ -44,6 +44,7 @@ import {
   DEFAULT_WORK_END,
   DEFAULT_WORK_START,
   DEFAULT_WORK_TIMEZONE,
+  WORK_TIMEZONES,
   hasWorkingHoursConfigured,
   parseWorkDays,
 } from "@/lib/linkedin/workingHours";
@@ -71,23 +72,6 @@ export type AccountRow = {
 const LINKEDIN = CHANNEL_META.linkedin.color;
 
 // IANA time zone identifiers, shown as they are: they are what the person sees in any calendar app.
-const TIMEZONES = [
-  "Asia/Kolkata",
-  "America/New_York",
-  "America/Chicago",
-  "America/Denver",
-  "America/Los_Angeles",
-  "America/Toronto",
-  "Europe/London",
-  "Europe/Paris",
-  "Europe/Berlin",
-  "Asia/Dubai",
-  "Asia/Singapore",
-  "Asia/Tokyo",
-  "Australia/Sydney",
-  "UTC",
-];
-
 /** Monday first, the way people read a week; values stay 0 = Sunday … 6 = Saturday. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -210,7 +194,7 @@ function WorkingHoursDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const timezones = TIMEZONES.includes(timezone) ? TIMEZONES : [timezone, ...TIMEZONES];
+  const timezones = WORK_TIMEZONES.includes(timezone) ? WORK_TIMEZONES : [timezone, ...WORK_TIMEZONES];
   const noDays = enabled && days.length === 0;
   const inverted = enabled && startTime >= endTime;
 
