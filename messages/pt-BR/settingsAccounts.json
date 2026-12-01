@@ -194,6 +194,9 @@
         "readyNow": "Pronta agora",
         "moreActions": "Mais ações para {name}",
         "reconnectAccount": "Reconectar conta",
+        "disconnectAccount": "Desconectar conta",
+        "disconnectConfirm": "Desconectar {name}? A conta é removida do Unipile e para de enviar. As campanhas e o histórico ficam, e você pode reconectar depois.",
+        "disconnectFailed": "Não foi possível desconectar a conta",
         "editHours": "Editar horário de trabalho",
         "setHours": "Definir horário de trabalho",
         "dailyLimit": "Limite diário de convites"

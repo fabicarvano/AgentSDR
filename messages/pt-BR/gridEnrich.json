@@ -108,6 +108,7 @@
         "connectFirst": "Conecte primeiro uma conta do {provider}.",
         "providerFallback": "provedor",
         "selectColumnFor": "Selecione uma coluna compatível para {name}.",
+        "chooseAccount": "Escolha a conta do LinkedIn desta coluna.",
         "minFilters": "Adicione e mapeie pelo menos {count, plural, one {# filtro de busca} other {# filtros de busca}}.",
         "selectOutput": "Selecione pelo menos uma coluna de saída.",
         "noRowsToRun": "Não há linhas nesta página para executar. Use Salvar e execute depois que as linhas carregarem.",
@@ -201,7 +202,14 @@
         "inputTitle": "Entrada",
         "outputsTitle": "Resultado",
         "outputsIntro": "A coluna da função mostra {name}. Marque outros resultados para criá-los em colunas extras.",
-        "singleResult": "A coluna da função mostra {name}. Esta função não tem outros resultados."
+        "singleResult": "A coluna da função mostra {name}. Esta função não tem outros resultados.",
+        "account": {
+          "title": "Conta do LinkedIn",
+          "intro": "A coluna compara cada pessoa com a lista de conexões desta conta.",
+          "placeholder": "Escolha uma conta",
+          "fixed": "{name} (a conta não pode ser trocada depois que a coluna é criada)",
+          "none": "Nenhuma conta do LinkedIn está vinculada. Vincule uma em Configurações → LinkedIn para usar esta função."
+        }
       }
     },
     "ai": {

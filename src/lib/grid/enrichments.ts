@@ -7,6 +7,8 @@ import { assertNoCycle, listColumns, uniqueColumnKey, uniqueColumnName, validate
 import { getIntegrationConnection } from "./providers";
 import { responseOutputKey, valueAtJsonPointer } from "./json-pointer";
 import type { EnrichmentConfig, IntegrationOutputConfig } from "./types";
+import { buildEnrichmentConfig } from "./enrichmentConfig";
+import { ACCOUNT_PARAM_MESSAGES } from "./enrichmentParams";
 import { inferResponseValueType } from "./value-types";
 import type { EnrichmentNames } from "./enrichmentNames";
 
@@ -17,6 +19,8 @@ export async function createEnrichmentColumns(input: {
   inputs: Record<string, string>;
   selectedOutputs: string[];
   connectionId: string;
+  /** What a function asks for besides its columns, already checked (see resolveEnrichmentAccount). */
+  params?: Record<string, string>;
   autoRun: boolean;
   runCondition?: string;
   delaySeconds?: number;
@@ -28,6 +32,8 @@ export async function createEnrichmentColumns(input: {
 }): Promise<GridColumn[]> {
   const action = getIntegrationAction(input.integrationKey, input.actionKey);
   if (!action) throw new Error("Unknown integration action");
+  // A column of a function that works on an account is useless without it: never saved half-made.
+  if (action.accountParam && !input.params?.[action.accountParam.key]) throw new Error(ACCOUNT_PARAM_MESSAGES.choose_account);
   const connection = await getIntegrationConnection(input.connectionId);
   if (!connection || connection.integrationKey !== input.integrationKey || !connection.verified) {
     throw new Error("Select a verified integration account before saving");
@@ -68,17 +74,17 @@ export async function createEnrichmentColumns(input: {
 
   const actionColumnKey = uniqueColumnKey(action.name, taken);
   taken.add(actionColumnKey);
-  const config: EnrichmentConfig = {
+  const config = buildEnrichmentConfig({
     integrationKey: input.integrationKey,
-    actionKey: input.actionKey,
-    handlerKey: action.handlerKey,
-    inputs: bindings,
-    outputs: Object.fromEntries(outputKeys),
+    action,
+    bindings,
+    outputKeys,
     connectionId: input.connectionId,
-    runCondition: input.runCondition?.trim() || undefined,
+    params: input.params,
+    runCondition: input.runCondition,
     delaySeconds: input.delaySeconds,
     runInBatches: input.runInBatches,
-  };
+  });
   validateColumnConfig("enrichment", config, existing);
 
   const positions = insertionPositions(
@@ -177,17 +183,18 @@ export async function updateEnrichmentColumns(input: {
     additionNames.set(output.key, name);
   }
 
-  const config: EnrichmentConfig = {
+  // The settings chosen when the column was made (today the LinkedIn account) stay: an edit never changes or drops them.
+  const config = buildEnrichmentConfig({
     integrationKey: input.integrationKey,
-    actionKey: input.actionKey,
-    handlerKey: action.handlerKey,
-    inputs: bindings,
-    outputs: Object.fromEntries(outputKeys),
+    action,
+    bindings,
+    outputKeys,
     connectionId: input.connectionId,
-    runCondition: input.runCondition?.trim() || undefined,
+    params: previous.params,
+    runCondition: input.runCondition,
     delaySeconds: input.delaySeconds,
     runInBatches: input.runInBatches,
-  };
+  });
   validateColumnConfig("enrichment", config, existing);
   const dependencies = [...new Set(Object.values(bindings).map((binding) => binding.columnKey))];
 

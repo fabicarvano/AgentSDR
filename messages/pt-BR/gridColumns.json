@@ -198,6 +198,10 @@
       "functionGroups": {
         "normalize": "Limpar e padronizar",
         "extract": "Extrair"
+      },
+      "functionDisabled": {
+        "unipile_off": "Conecte a Unipile em Configurações → LinkedIn para usar esta função.",
+        "no_account": "Vincule uma conta do LinkedIn em Configurações → LinkedIn para usar esta função."
       }
     }
   }

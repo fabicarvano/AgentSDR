@@ -119,6 +119,7 @@ const OWNED_TABLES = [
   "outreach_suppression_list",
   "qualification_jobs",
   "scheduled_job_runs",
+  "linkedin_account_connections",
   "targeted_domains",
   "whatsapp_accounts",
   "whatsapp_campaign_accounts",

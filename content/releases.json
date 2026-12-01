@@ -4,10 +4,31 @@
     "date": "2026-11-30",
     "placeholder": true,
     "title": {
-      "en": "Working hours in Brasília time",
-      "pt-BR": "Horário de trabalho no horário de Brasília"
+      "en": "LinkedIn accounts in step with Unipile, 1st connection and Brasília time",
+      "pt-BR": "Contas do LinkedIn em sincronia com o Unipile, 1ª conexão e horário de Brasília"
     },
     "items": [
+      {
+        "type": "fix",
+        "text": {
+          "en": "LinkedIn: an account you remove in Unipile now shows as disconnected instead of staying connected and selectable.",
+          "pt-BR": "LinkedIn: uma conta removida no Unipile agora aparece como desconectada, em vez de continuar conectada e selecionável."
+        }
+      },
+      {
+        "type": "new",
+        "text": {
+          "en": "LinkedIn: Disconnect account in the account menu also removes it from Unipile. Campaigns and history are kept, and you can reconnect later.",
+          "pt-BR": "LinkedIn: Desconectar conta, no menu da conta, também a remove do Unipile. As campanhas e o histórico ficam, e você pode reconectar depois."
+        }
+      },
+      {
+        "type": "new",
+        "text": {
+          "en": "Tables: the new function 1st connection tells you, for each LinkedIn profile URL, whether the person is already a 1st-degree connection of one of your LinkedIn accounts: Yes, No, No LinkedIn (empty cell) or Not verifiable (not a public profile link). Add it from Add column, Functions, Extract; pick the account if you have more than one. It compares against a list of the account's connections kept in AgentSDR, so nothing is asked of LinkedIn for each row. The first load of a large network can take hours; until it finishes, the cells wait instead of answering No.",
+          "pt-BR": "Planilhas: a nova função 1ª conexão mostra, para cada URL de perfil do LinkedIn, se a pessoa já é conexão de 1º grau de uma das suas contas do LinkedIn: Sim, Não, Sem LinkedIn (célula vazia) ou Não verificável (não é um link de perfil público). Adicione em Adicionar coluna, Funções, Extrair; escolha a conta se tiver mais de uma. Ela compara com uma lista das conexões da conta guardada no AgentSDR, então nada é consultado no LinkedIn a cada linha. A primeira carga de uma rede grande pode levar horas; até terminar, as células aguardam em vez de responder Não."
+        }
+      },
       {
         "type": "fix",
         "text": {

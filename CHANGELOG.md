@@ -9,8 +9,33 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+Upgrading from 0.5.2 needs a database migration: run
+`scripts/create-linkedin-account-connections.ts` **before** starting the new
+image (it adds the `linkedin_account_connections` table and six
+`connectionsSync*` columns to `"LinkedInAccount"`; every query on that table
+reads the new columns). Back the database up first. It is additive and safe to
+run again.
+
+### Added
+
+- LinkedIn: "Disconnect account" in the account menu removes the account from Unipile and marks it disconnected here, keeping campaigns and history.
+- **1st connection function in Tables.** Tells, for each LinkedIn profile URL,
+  whether the person is a 1st-degree connection of one of your LinkedIn
+  accounts: `Yes`, `No`, `No LinkedIn` (empty cell) or `Not verifiable` (not a
+  public profile link). Add it from Add column, Functions, Extract; it needs
+  Unipile connected and a LinkedIn account linked, and asks which account when
+  there is more than one. It compares each row with a list of the account's
+  connections kept in AgentSDR (only the profile slug of each connection), so no
+  request is made to LinkedIn or Unipile per row. The list is read page by page
+  with irregular spacing inside the account's working hours, stops at once on a
+  rate limit or server error, is kept up to date by the `new_relation` webhook
+  and fully reviewed every 7 days (a connection leaves only after missing two
+  reviews in a row). Until the first load finishes, cells wait instead of
+  answering `No`.
+
 ### Fixed
 
+- LinkedIn: an account removed in Unipile is now marked disconnected on the next sync instead of staying connected. Reconnecting such an account links a new Unipile account to the same row.
 - **Brasília time in an account's working hours.** The list of time zones on
   the LinkedIn Accounts screen had none from Brazil, so an account's hours could
   only be set in other countries' time. `America/Sao_Paulo` is now in the list.

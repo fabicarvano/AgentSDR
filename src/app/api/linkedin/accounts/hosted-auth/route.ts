@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { currentOrganizationId, inOrg } from "@/lib/tenancy/scope";
 import { linkedInAccounts } from "@/lib/linkedin/schema";
-import { createLinkedInHostedAuthLink } from "@/services/unipile.service";
+import { createLinkedInHostedAuthLink, unipileHasAccount } from "@/services/unipile.service";
 import { hostedAuthCallbackUrls } from "@/lib/linkedin/hostedAuthUrls";
 import { isPlatformNotConnectedError, requirePlatformCredentials } from "@/lib/platform/credentials";
 import { serializeError } from "@/lib/linkedin/serializeError";
@@ -35,7 +35,9 @@ export async function POST(req: NextRequest) {
           return accountNotFoundResponse();
         }
         // linkedinId is the Unipile account id — what `reconnect_account` expects.
-        reconnectAccountId = account.linkedinId;
+        // An account removed from Unipile has no id left to re-authenticate: link a
+        // new one instead. The sync matches it back to this row by username.
+        reconnectAccountId = (await unipileHasAccount(account.linkedinId)) ? account.linkedinId : null;
       }
 
       const url = await createLinkedInHostedAuthLink({

@@ -18,6 +18,9 @@ export * from "./grid/schema";
 // WhatsApp calls placed from the app and their recordings (call_sessions).
 export * from "./calls/schema";
 
+// The people who are 1st-degree connections of a linked LinkedIn account.
+export * from "./linkedin/connections/schema";
+
 // WhatsApp messaging through Unipile: linked numbers, chats, messages.
 export * from "./whatsapp/schema";
 

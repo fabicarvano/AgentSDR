@@ -34,10 +34,12 @@ import type { ActionCategory, ActionInputDefinition, IntegrationDefinition } fro
 import { useColumnTypeLabel } from "./columnTypes";
 import { useApiErrorText } from "@/i18n/useApiErrorText";
 import {
+  accountChoice,
   dialogMode,
   enrichmentRequestBody,
   initialOutputs,
   initialSelection,
+  type AccountOption,
   type InitialAction,
   listedOutputs,
 } from "./enrichmentDialogState";
@@ -376,6 +378,30 @@ export default function EnrichmentDialog({
 
   const integration = getIntegration(integrationKey);
   const action = actionKey ? getIntegrationAction(integrationKey, actionKey) : null;
+
+  // A function that works on a LinkedIn account: which one. Only asked when there is more than one; a column
+  // already made keeps the account it was made with.
+  const accountParam = action?.accountParam;
+  const lockedAccountId = accountParam ? savedConfig?.params?.[accountParam.key] : undefined;
+  const [linkedinAccounts, setLinkedinAccounts] = useState<AccountOption[]>([]);
+  // False until the list answered: a slow or failed answer must not read as "no account linked".
+  const [accountsLoaded, setAccountsLoaded] = useState(false);
+  const [pickedAccount, setPickedAccount] = useState("");
+  const choice = accountChoice({ accountParam }, linkedinAccounts, pickedAccount);
+  useEffect(() => {
+    if (!open || !accountParam) return;
+    let cancelled = false;
+    void fetch("/api/grid/linkedin-accounts")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { accounts?: AccountOption[] } | null) => {
+        if (!cancelled && data && Array.isArray(data.accounts)) {
+          setLinkedinAccounts(data.accounts);
+          setAccountsLoaded(true);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [open, accountParam]);
   // The closure captures the category (a string), not `action`: passing a closure over `action` to the registry
   // call made the React Compiler skip the component ("this dependency may be modified later").
   const actionCategory = action?.category;
@@ -536,6 +562,10 @@ export default function EnrichmentDialog({
       if (action.filterBuilder && mappedFilters < action.filterBuilder.minFilters) {
         return setError(t("errors.minFilters", { count: action.filterBuilder.minFilters }));
       }
+      // Until the list of accounts answered the server decides: it uses the only account, or says what is missing.
+      if (accountsLoaded && choice.needed && !lockedAccountId && !choice.effectiveId) {
+        return setError(t(linkedinAccounts.length === 0 ? "functionMode.account.none" : "errors.chooseAccount"));
+      }
     }
     // A function shows its main result in its own column: extra columns are optional.
     if (!outputs.size && !functionMode) return setError(t("errors.selectOutput"));
@@ -556,6 +586,8 @@ export default function EnrichmentDialog({
           columnId: column?.id,
           // Left out for a function: the server fills in the organization's connection.
           connectionId: functionMode ? "" : connectionId,
+          // The account of a new column; an existing one keeps the account it was made with.
+          params: accountParam && !lockedAccountId && choice.effectiveId ? { [accountParam.key]: choice.effectiveId } : undefined,
           inputs,
           outputs,
           autoRun,
@@ -819,6 +851,31 @@ export default function EnrichmentDialog({
                 <p className="mt-1 text-[13px] text-text-sub-600">{registry.actionDescription(integrationKey, action)}</p>
                 <a href={action.docsUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400 hover:underline">{t("action.viewDocs")} <RiExternalLinkLine className="size-3.5" /></a>
               </section>
+
+              {accountParam && (
+                <section className="mb-4 rounded-xl border border-stroke-soft-200 bg-bg-white-0 p-4">
+                  <h3 className="text-[14px] font-semibold text-text-strong-950">{t("functionMode.account.title")}</h3>
+                  <p className="mt-1 text-[12px] leading-5 text-text-sub-600">{t("functionMode.account.intro")}</p>
+                  {lockedAccountId ? (
+                    <p className="mt-2 text-[13px] text-text-strong-950">
+                      {t("functionMode.account.fixed", { name: linkedinAccounts.find((account) => account.id === lockedAccountId)?.name ?? column?.name ?? "" })}
+                    </p>
+                  ) : choice.showPicker ? (
+                    <select
+                      value={pickedAccount}
+                      onChange={(event) => setPickedAccount(event.target.value)}
+                      className="mt-2 w-full rounded-lg border border-stroke-soft-200 bg-bg-white-0 px-3 py-2 text-[13px] text-text-strong-950 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="">{t("functionMode.account.placeholder")}</option>
+                      {linkedinAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+                    </select>
+                  ) : choice.effectiveId ? (
+                    <p className="mt-2 text-[13px] text-text-strong-950">{linkedinAccounts.find((account) => account.id === choice.effectiveId)?.name}</p>
+                  ) : accountsLoaded && linkedinAccounts.length === 0 ? (
+                    <p className="mt-2 text-[13px] text-text-sub-600">{t("functionMode.account.none")}</p>
+                  ) : null}
+                </section>
+              )}
 
               {mappingSection(t("functionMode.inputTitle"))}
 

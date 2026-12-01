@@ -216,6 +216,12 @@ export type EnrichmentConfig = {
   /** Action output key -> physical grid column key. */
   outputs: Record<string, string>;
   connectionId: string;
+  /**
+   * Settings a function asks for besides its input columns, by name (see
+   * `accountParam` on the action definition): today the LinkedIn account of
+   * the "1st connection" function. Ids only, never a name or a secret.
+   */
+  params?: Record<string, string>;
   runCondition?: string;
   delaySeconds?: number;
   runInBatches?: boolean;
