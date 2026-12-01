@@ -34,7 +34,8 @@ const host = (() => {
   }
 })();
 if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(host)) {
-  console.error(`Refusing to run: DATABASE_URL host "${host}" is not local.`);
+  // The host is not printed: it comes from DATABASE_URL, which may carry the address of a real database.
+  console.error("Refusing to run: DATABASE_URL must point to a local database.");
   process.exit(1);
 }
 
