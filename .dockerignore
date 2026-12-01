@@ -28,5 +28,6 @@ scripts
 !scripts/db/setup.ts
 !scripts/create-scheduled-job-runs.ts
 !scripts/add-user-release-dismissals.ts
+!scripts/create-linkedin-account-connections.ts
 
 README.md

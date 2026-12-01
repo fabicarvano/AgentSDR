@@ -42,6 +42,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/db ./db
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/db/setup.ts ./scripts/db/setup.ts
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/create-scheduled-job-runs.ts ./scripts/create-scheduled-job-runs.ts
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/add-user-release-dismissals.ts ./scripts/add-user-release-dismissals.ts
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/create-linkedin-account-connections.ts ./scripts/create-linkedin-account-connections.ts
 
 # Entrypoint: maps APP_URL, builds DATABASE_URL for the bundled database,
 # refuses placeholder secrets on a public address and creates the schema in an

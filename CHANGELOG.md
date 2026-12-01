@@ -9,12 +9,16 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-01
+
 Upgrading from 0.5.2 needs a database migration: run
 `scripts/create-linkedin-account-connections.ts` **before** starting the new
 image (it adds the `linkedin_account_connections` table and six
 `connectionsSync*` columns to `"LinkedInAccount"`; every query on that table
 reads the new columns). Back the database up first. It is additive and safe to
-run again.
+run again. With Docker Compose, from the 0.5.3 image:
+`docker compose run --rm --no-deps app agentsdr-entrypoint bun scripts/create-linkedin-account-connections.ts`,
+then `docker compose up -d app`. A fresh install gets the table automatically.
 
 ### Added
 
@@ -465,7 +469,9 @@ The first public release.
   before deploying). The `WHATSAPP_*` sending variables are no longer read —
   set those limits in Settings → WhatsApp → Sending rules.
 
-[Unreleased]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.2...v0.5.3
+[0.5.2]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/fabicarvano/AgentSDR/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/fabicarvano/AgentSDR/compare/v0.3.1...v0.4.0
