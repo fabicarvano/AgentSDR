@@ -2637,6 +2637,22 @@
             }
           }
         },
+        "linkedin-first-connection": {
+          "name": "1ª conexão",
+          "description": "Indica se a pessoa é conexão de 1º grau de uma das suas contas do LinkedIn.",
+          "columnName": "1ª conexão - {account}",
+          "inputs": {
+            "profile": {
+              "name": "URL do LinkedIn",
+              "description": "A URL do perfil da pessoa no LinkedIn."
+            }
+          },
+          "outputs": {
+            "result": {
+              "name": "1ª conexão"
+            }
+          }
+        },
         "normalize-name": {
           "name": "Normalizar nome",
           "description": "Separa um nome completo em uma coluna por nome, sem partículas como da e dos nem títulos como Dr.",

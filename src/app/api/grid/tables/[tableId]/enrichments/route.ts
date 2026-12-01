@@ -7,15 +7,22 @@ import { enrichmentNamesFrom, type EnrichmentNames, type NameLookup } from "@/li
 import { authContextErrorResponse, withOrgContext } from "@/lib/auth/context";
 import { clientMessage, isRecord, isUuid } from "@/lib/grid/validate";
 import { virtualConnectionFor } from "@/lib/grid/providers";
+import { resolveEnrichmentAccount } from "@/lib/grid/enrichmentParams.server";
+import { ACCOUNT_PARAM_API_CODES } from "@/lib/grid/enrichmentParams";
+import { requestConnectionsSync } from "@/lib/linkedin/connections/store.server";
 import { invalidJsonResponse, tableNotFoundResponse } from "@/lib/grid/http-errors";
 
-/** The column names in the language of the current request; English when the catalog cannot be read. */
-async function namesFor(integrationKey: string, actionKey: string): Promise<EnrichmentNames> {
+/**
+ * The column names in the language of the current request; English when the
+ * catalog cannot be read. `account`: the LinkedIn account a function works on,
+ * which the name of its column carries.
+ */
+async function namesFor(integrationKey: string, actionKey: string, account?: string): Promise<EnrichmentNames> {
   const action = getIntegrationAction(integrationKey, actionKey);
   if (!action) return {};
   try {
     const t = (await getTranslations("integrationsRegistry")) as unknown as NameLookup;
-    return enrichmentNamesFrom(t, integrationKey, action);
+    return enrichmentNamesFrom(t, integrationKey, action, { account });
   } catch (error) {
     // A name is never worth failing the creation.
     console.error("enrichment names: could not load the catalog", error);
@@ -54,6 +61,8 @@ export async function POST(
         runInBatches?: boolean;
         afterColumnId?: string;
         beforeColumnId?: string;
+        /** What a function asks for besides its columns (the LinkedIn account); checked by resolveEnrichmentAccount. */
+        params?: unknown;
       };
       try {
         const parsed = await request.json();
@@ -84,6 +93,17 @@ export async function POST(
         return NextResponse.json({ error: "connectionId is not a valid id" }, { status: 400 });
       }
 
+      // A function that works on a LinkedIn account: which one, and whether Unipile and an account are there at all.
+      const action = getIntegrationAction(body.integrationKey, body.actionKey);
+      const resolved = action ? await resolveEnrichmentAccount(action, body.params) : null;
+      if (resolved && !resolved.ok) {
+        return NextResponse.json(
+          { error: resolved.error, code: ACCOUNT_PARAM_API_CODES[resolved.code] },
+          { status: resolved.code === "unipile_off" ? 409 : 400 },
+        );
+      }
+      const account = resolved?.ok ? resolved.account : undefined;
+
       try {
         const columns = await createEnrichmentColumns({
           tableId,
@@ -92,14 +112,24 @@ export async function POST(
           inputs: body.inputs,
           selectedOutputs: body.selectedOutputs,
           connectionId: body.connectionId,
+          params: resolved?.ok ? resolved.params : undefined,
           autoRun: body.autoRun ?? true,
           runCondition: body.runCondition,
           delaySeconds: body.delaySeconds,
           runInBatches: body.runInBatches,
           afterColumnId: body.afterColumnId,
           beforeColumnId: body.beforeColumnId,
-          names: await namesFor(body.integrationKey, body.actionKey),
+          names: await namesFor(body.integrationKey, body.actionKey, account?.name),
         });
+        // The first column for an account is what asks for its connection list. If this fails the column is
+        // still made: its first run asks for the list too.
+        if (account) {
+          try {
+            await requestConnectionsSync(account.id);
+          } catch (error) {
+            console.error("enrichments: could not request the connection list", error);
+          }
+        }
         return NextResponse.json({ columns, primaryColumnKey: columns[0]?.key }, { status: 201 });
       } catch (error) {
         return NextResponse.json(

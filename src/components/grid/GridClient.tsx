@@ -66,6 +66,7 @@ import {
   type SortSpec,
 } from "@/lib/grid/query";
 import AddColumnMenu from "./AddColumnMenu";
+import { valueLabelKey } from "./valueLabels";
 import CellDetailsPanel, { type CellDetailsSelection } from "./CellDetailsPanel";
 import ColumnConfigDialog from "./ColumnConfigDialog";
 import ColumnMenu from "./ColumnMenu";
@@ -498,7 +499,7 @@ function NoResult() {
   return <span className="italic text-text-soft-400">{t("noResult")}</span>;
 }
 
-function IntegrationActionCell(props: ICellRendererParams<RowData> & { onRun?: (rowId: string) => void; disabled?: boolean }) {
+function IntegrationActionCell(props: ICellRendererParams<RowData> & { onRun?: (rowId: string) => void; disabled?: boolean; labelOf?: (value: unknown) => string | null }) {
   const t = useTranslations("gridMain.grid");
   if (props.node.rowPinned === "top") return props.value ?? "";
   const meta = props.data?.__meta?.[props.colDef?.field ?? ""] as CellMeta | undefined;
@@ -516,7 +517,8 @@ function IntegrationActionCell(props: ICellRendererParams<RowData> & { onRun?: (
   } else if (meta?.status === "success" && isMiss(meta) && (props.value === undefined || props.value === null || props.value === "")) {
     content = <NoResult />;
   } else if (meta?.status === "success") {
-    content = <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400"><RiCheckboxCircleLine className="size-4" />{String(props.value ?? t("completed"))}</span>;
+    // A function that stores a code (1st connection: yes, no…) shows the label of the viewer's language.
+    content = <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400"><RiCheckboxCircleLine className="size-4" />{props.labelOf?.(props.value) ?? String(props.value ?? t("completed"))}</span>;
   } else {
     content = <span className="text-text-soft-400">{t("notRun")}</span>;
   }
@@ -2461,7 +2463,14 @@ export default function GridClient({
                 : undefined,
         cellRendererParams:
           c.type === "enrichment" || c.type === "ai" || c.type === "http" || c.type === "formula"
-            ? { onRun: (rowId: string) => void runColumn(c, [rowId]), disabled: busy }
+            ? {
+                onRun: (rowId: string) => void runColumn(c, [rowId]),
+                disabled: busy,
+                labelOf: (value: unknown) => {
+                  const key = c.type === "enrichment" ? valueLabelKey(c.config as { integrationKey?: string; actionKey?: string }, value) : null;
+                  return key ? t(`valueLabels.${key}`) : null;
+                },
+              }
             : c.type === "integration_output"
             ? { sourceColumnKey: (c.config as IntegrationOutputConfig).sourceColumnKey, valueType, ungrouped: UNGROUPED_NUMBER_NAME.test(c.name) }
             : aiOutput
@@ -2501,7 +2510,7 @@ export default function GridClient({
     };
 
     return [gutter, ...userCols, adder];
-  }, [aiOutputSources, busy, columnMenu?.column, columns, page, pageSelectionState, pinned, runColumn, selectColumn, selectedRowIdSet, togglePageSelection, toggleRowSelection, visibleColumns]);
+  }, [aiOutputSources, busy, columnMenu?.column, columns, page, pageSelectionState, pinned, runColumn, selectColumn, selectedRowIdSet, t, togglePageSelection, toggleRowSelection, visibleColumns]);
 
   // Stable close handlers: Popover re-subscribes its document listeners
   // whenever onClose changes identity, and an inline arrow changes every render.
