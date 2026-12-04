@@ -15,6 +15,7 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import type { Messages } from "@/i18n/catalog";
 import type { GridColumn } from "@/lib/grid/schema";
+import { valueAtJsonPointer } from "@/lib/grid/json-pointer";
 import { inferResponseValueType } from "@/lib/grid/value-types";
 import { columnTypeMeta } from "./columnTypes";
 import { useApiErrorText } from "@/i18n/useApiErrorText";
@@ -40,6 +41,8 @@ type DetailsResponse = {
   sourceColumnName: string;
   sourceColumnType: "enrichment" | "ai" | "http" | "formula";
   canAddResponseColumn: boolean;
+  /** Where the response tree starts (a list column shows only its list); null opens the whole response. */
+  startPointer?: string | null;
   run: CellRun | null;
   error?: string;
 };
@@ -90,6 +93,10 @@ export default function CellDetailsPanel({
   const [payload, setPayload] = useState<"response" | "request">("response");
 
   const activePayload = details?.run?.[payload];
+  // A list column opens only its list (when the stored response still has it); everything else starts at the root.
+  const scopedValue = payload === "response" && details?.startPointer ? valueAtJsonPointer(activePayload, details.startPointer) : undefined;
+  const treeValue = scopedValue === undefined ? activePayload : scopedValue;
+  const treePointer = scopedValue === undefined ? "" : details?.startPointer ?? "";
 
   useEffect(() => {
     let active = true;
@@ -114,10 +121,10 @@ export default function CellDetailsPanel({
   const searchResults = useMemo(() => {
     if (!details?.run || !search.trim()) return null;
     const needle = search.trim().toLowerCase();
-    return flattenJson(activePayload, "", t("result")).filter((entry) =>
+    return flattenJson(treeValue, treePointer, t("result")).filter((entry) =>
       entry.pointer && `${entry.label} ${entry.pointer} ${displayValue(entry.value)}`.toLowerCase().includes(needle),
     );
-  }, [activePayload, details?.run, search, t]);
+  }, [treePointer, treeValue, details?.run, search, t]);
 
   const copySelected = async () => {
     if (!selected) return;
@@ -199,7 +206,7 @@ export default function CellDetailsPanel({
           </div>
         )}
         {details?.run && !searchResults && (
-          <JsonTree value={activePayload} pointer="" depth={0} selectedPointer={selected?.pointer} onSelect={setSelected} />
+          <JsonTree value={treeValue} pointer={treePointer} depth={0} selectedPointer={selected?.pointer} onSelect={setSelected} />
         )}
       </div>
 

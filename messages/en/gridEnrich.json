@@ -175,6 +175,8 @@
         "title": "Add data as columns to your table",
         "intro": "Select the data points you want added as columns. The integration runs once per row.",
         "selected": "{count} selected",
+        "selectAll": "Select all",
+        "clearAll": "Clear all",
         "searchPlaceholder": "Search data columns",
         "typeAlreadyAdded": "{type} · already added",
         "saveChanges": "Save changes",

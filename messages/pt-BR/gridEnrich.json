@@ -175,6 +175,8 @@
         "title": "Adicione dados como colunas na sua planilha",
         "intro": "Selecione os dados que você quer adicionar como colunas. A integração é executada uma vez por linha.",
         "selected": "{count, plural, one {# selecionado} other {# selecionados}}",
+        "selectAll": "Marcar todos",
+        "clearAll": "Desmarcar todos",
         "searchPlaceholder": "Buscar colunas de dados",
         "typeAlreadyAdded": "{type} · já adicionada",
         "saveChanges": "Salvar alterações",

@@ -187,9 +187,10 @@ describe("time budget", () => {
       }
       return new Response(JSON.stringify(BRASIL_API), { status: 200 });
     }) as unknown as typeof fetch;
-    const result = await lookupCnpj(CNPJ, { ...deps(slowThenReserve), timeoutMs: 40, budgetMs: 100 });
+    const result = await lookupCnpj(CNPJ, { ...deps(slowThenReserve), timeoutMs: 200, budgetMs: 500 });
     expect(result.source).toBe("brasilapi");
-    // 100 ms budget, 40 ms kept for the reserve: the main source gets 60 ms, so one full attempt and a short one.
+    // 500 ms budget, 200 ms kept for the reserve: the main source gets 300 ms, so one full attempt and a short one.
+    // The scale is large on purpose: a loaded machine delays timers, and a 100 ms budget made this test flaky.
     expect(calls.filter((url) => url === PRIMARY_URL).length).toBeGreaterThanOrEqual(1);
     expect(calls.at(-1)).toBe(RESERVE_URL);
   });

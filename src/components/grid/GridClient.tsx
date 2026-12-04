@@ -47,7 +47,7 @@ import {
   RiUploadCloud2Line,
 } from "@remixicon/react";
 import type { GridColumn, GridRow, GridTable } from "@/lib/grid/schema";
-import { getIntegration, isFunctionKey } from "@/lib/integrations/catalog";
+import { getIntegration, getIntegrationAction, isFunctionKey } from "@/lib/integrations/catalog";
 import IntegrationIcon from "./IntegrationIcon";
 import {
   isStaticColumnType,
@@ -590,10 +590,17 @@ function RunnerValueCell(props: ICellRendererParams<RowData> & { onRun?: (rowId:
   );
 }
 
-function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceColumnKey?: string; valueType?: ColumnType; ungrouped?: boolean }) {
+// Same wording the action cell stores for a hit (a status value, shown as the mold shows it), not interface text.
+const FOUND_VALUE = "Found";
+
+function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceColumnKey?: string; valueType?: ColumnType; ungrouped?: boolean; listAsFound?: boolean }) {
   const t = useTranslations("gridMain.grid");
   const format = useFormatter();
   if (props.node.rowPinned === "top") return props.value ?? "";
+  // A list of an action that asks for it: "Found" (the list opens in the details panel), nothing when empty.
+  if (props.listAsFound && Array.isArray(props.value)) {
+    return props.value.length ? <span className="text-emerald-700 dark:text-emerald-400">{FOUND_VALUE}</span> : "";
+  }
   if (props.value !== undefined && props.value !== null && props.value !== "") {
     const type = props.valueType ?? "text";
     if (type === "image" && typeof props.value === "string") {
@@ -2472,7 +2479,12 @@ export default function GridClient({
                 },
               }
             : c.type === "integration_output"
-            ? { sourceColumnKey: (c.config as IntegrationOutputConfig).sourceColumnKey, valueType, ungrouped: UNGROUPED_NUMBER_NAME.test(c.name) }
+            ? {
+                sourceColumnKey: (c.config as IntegrationOutputConfig).sourceColumnKey,
+                valueType,
+                ungrouped: UNGROUPED_NUMBER_NAME.test(c.name),
+                listAsFound: Boolean(getIntegrationAction((c.config as IntegrationOutputConfig).integrationKey, (c.config as IntegrationOutputConfig).actionKey)?.listsAsFound),
+              }
             : aiOutput
               ? { sourceColumnKey: aiOutput.sourceColumnKey, valueType, ungrouped: UNGROUPED_NUMBER_NAME.test(c.name) }
             : undefined,

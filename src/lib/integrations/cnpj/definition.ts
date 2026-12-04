@@ -14,7 +14,7 @@ export const CNPJ_FIELDS: ReadonlyArray<{ key: string; name: string; columnType:
   { key: "codigo_natureza_juridica", name: "Legal nature code", columnType: "number" },
   { key: "porte", name: "Company size", columnType: "text" },
   { key: "codigo_porte", name: "Company size code", columnType: "number" },
-  { key: "capital_social", name: "Share capital", columnType: "number" },
+  { key: "capital_social", name: "Share capital", columnType: "currency" },
   { key: "ente_federativo_responsavel", name: "Responsible federative entity", columnType: "text" },
   { key: "qualificacao_do_responsavel", name: "Responsible person qualification code", columnType: "number" },
   { key: "identificador_matriz_filial", name: "Headquarters or branch code", columnType: "number" },
@@ -75,6 +75,7 @@ export const CNPJ: IntegrationDefinition = {
       docsUrl: "https://github.com/fabicarvano/AgentSDR/blob/main/docs/tables/enrichment.mdx",
       category: "enrich-company-info",
       type: "enrichment",
+      listsAsFound: true,
       tags: ["cnpj", "company", "brazil", "receita federal", "registration"],
       inputs: [
         {

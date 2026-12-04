@@ -440,6 +440,23 @@ export default function EnrichmentDialog({
       : listed;
   })();
 
+  // "Select all" acts on what is listed (the search filter applies) and skips fields the column already has.
+  const selectableOutputs = filteredOutputs.filter(
+    (output) => !(column && Object.prototype.hasOwnProperty.call((column.config as EnrichmentConfig).outputs, output.key)),
+  );
+  const allOutputsSelected = selectableOutputs.length > 0 && selectableOutputs.every((output) => outputs.has(output.key));
+  function toggleAllOutputs() {
+    setError(null);
+    setOutputs((current) => {
+      const next = new Set(current);
+      for (const output of selectableOutputs) {
+        if (allOutputsSelected) next.delete(output.key);
+        else next.add(output.key);
+      }
+      return next;
+    });
+  }
+
   function chooseAction(nextActionKey: string) {
     if (connectionsLoading) return;
     if (!connectedIntegrationKeys.has(integrationKey)) {
@@ -957,7 +974,7 @@ export default function EnrichmentDialog({
         ) : (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto p-5">
-              <div className="flex items-start justify-between gap-3"><div><h3 className="text-[18px] font-semibold text-text-strong-950">{t("outputs.title")}</h3><p className="mt-2 text-[13px] leading-5 text-text-sub-600">{t("outputs.intro")}</p></div><span className="shrink-0 text-[13px] text-text-sub-600">{t("outputs.selected", { count: outputs.size })}</span></div>
+              <div className="flex items-start justify-between gap-3"><div><h3 className="text-[18px] font-semibold text-text-strong-950">{t("outputs.title")}</h3><p className="mt-2 text-[13px] leading-5 text-text-sub-600">{t("outputs.intro")}</p></div><div className="flex shrink-0 items-center gap-3 text-[13px]">{selectableOutputs.length > 1 && <button type="button" onClick={toggleAllOutputs} className="font-medium text-blue-600 hover:underline dark:text-blue-400">{allOutputsSelected ? t("outputs.clearAll") : t("outputs.selectAll")}</button>}<span className="text-text-sub-600">{t("outputs.selected", { count: outputs.size })}</span></div></div>
               <label className="mt-5 flex items-center gap-2 rounded-lg border border-stroke-soft-200 px-3 py-2.5"><RiSearchLine className="size-4 text-text-soft-400" /><input value={outputSearch} onChange={(event) => setOutputSearch(event.target.value)} placeholder={t("outputs.searchPlaceholder")} className="min-w-0 flex-1 text-[13px] outline-none" /></label>
               {outputList}
             </div>

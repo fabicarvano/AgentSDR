@@ -74,6 +74,11 @@ export type IntegrationActionDefinition = {
   defaultOutputs?: string[];
   handlerKey: string;
   /**
+   * List-valued output columns of this action show "Found" in the cell (empty when the list is empty), and opening
+   * one shows only that list in the details panel. Off for every other action: their lists keep showing as JSON.
+   */
+  listsAsFound?: boolean;
+  /**
    * A function that works on one of the organization's LinkedIn accounts: the
    * person picks it (only asked when there is more than one) and its id is kept
    * in the column's `params[key]`. The function is offered only while Unipile

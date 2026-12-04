@@ -5,6 +5,8 @@ import { addEnrichmentResponseColumn } from "@/lib/grid/enrichments";
 import { tableInOrganization } from "@/lib/grid/scope";
 import { gridCellRuns, gridColumns, gridRows } from "@/lib/grid/schema";
 import type { AiConfig, AiOutputConfig, IntegrationOutputConfig } from "@/lib/grid/types";
+import { getIntegrationAction } from "@/lib/integrations/catalog";
+import { responsePointerFromOutputKey } from "@/lib/grid/json-pointer";
 import { authContextErrorResponse, withOrgContext } from "@/lib/auth/context";
 import { clientMessage, isRecord, isUuid } from "@/lib/grid/validate";
 import { apiErrorBody } from "@/lib/http/apiErrors";
@@ -51,7 +53,22 @@ async function resolveCell(tableId: string, rowId: string, columnKey: string) {
     eq(gridColumns.key, sourceColumnKey),
   )).limit(1);
   if (!source || !RUN_COLUMN_TYPES.has(source.type)) return null;
-  return { column, source, cells: row.cells ?? {} };
+  return { column, source, cells: row.cells ?? {}, startPointer: listStartPointer(column, row.cells ?? {}) };
+}
+
+/**
+ * Where the panel's tree starts for a list column of an action that shows lists as "Found": the list itself,
+ * so a partners column opens only the partners. Null for every other column, which opens the whole response.
+ * The output key is a JSON pointer ("response:/socios", a column made from the tree) or a root field of the
+ * response ("socios", a column made in the dialog).
+ */
+function listStartPointer(column: typeof gridColumns.$inferSelect, cells: Record<string, unknown>): string | null {
+  if (column.type !== "integration_output") return null;
+  const config = column.config as IntegrationOutputConfig;
+  if (!getIntegrationAction(config.integrationKey, config.actionKey)?.listsAsFound) return null;
+  if (!Array.isArray(cells[column.key])) return null;
+  return responsePointerFromOutputKey(config.outputKey)
+    ?? `/${config.outputKey.replace(/~/g, "~0").replace(/\//g, "~1")}`;
 }
 export async function GET(
   request: NextRequest,
@@ -86,6 +103,7 @@ export async function GET(
         sourceColumnName: resolved.source.name,
         sourceColumnType: resolved.source.type,
         canAddResponseColumn: resolved.source.type === "enrichment",
+        startPointer: resolved.startPointer,
         run: null,
       });
 
@@ -94,6 +112,7 @@ export async function GET(
         sourceColumnName: resolved.source.name,
         sourceColumnType: resolved.source.type,
         canAddResponseColumn: resolved.source.type === "enrichment",
+        startPointer: resolved.startPointer,
         run: {
           ...run,
           // A formula runs locally and stores no response; its result is the
