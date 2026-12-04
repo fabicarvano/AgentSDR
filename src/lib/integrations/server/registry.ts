@@ -4,6 +4,7 @@ import { INTEGRATIONS } from "../catalog";
 import { AGENTSERVICE_HANDLERS } from "../agentservice/actions";
 import { APOLLO_HANDLERS } from "../apollo/actions";
 import { CLEANLIST_HANDLERS } from "../cleanlist/actions";
+import { CNPJ_HANDLERS } from "../cnpj/actions";
 import { COMPANYENRICH_HANDLERS } from "../companyenrich/actions";
 import { CONTACTOUT_HANDLERS } from "../contactout/actions";
 import { FINDYMAIL_HANDLERS } from "../findymail/actions";
@@ -37,6 +38,7 @@ const HANDLERS: IntegrationActionHandlers = {
   ...SEMRUSH_HANDLERS,
   ...ROCKETREACH_HANDLERS,
   ...ICYPEAS_HANDLERS,
+  ...CNPJ_HANDLERS,
   ...AGENTSERVICE_HANDLERS,
 };
 

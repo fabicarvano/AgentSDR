@@ -9,7 +9,12 @@ export const AGENTSERVICE_KEY = "agentservice";
  * an id copied from another organization simply does not match.
  */
 export function agentServiceConnectionIdFor(organizationId: string): string {
-  const bytes = createHash("sha256").update(`${AGENTSERVICE_KEY}:${organizationId}`).digest().subarray(0, 16);
+  return virtualConnectionIdFor(AGENTSERVICE_KEY, organizationId);
+}
+
+/** The same id for any integration that needs no account; AgentService's is unchanged (`<key>:<organization>`). */
+export function virtualConnectionIdFor(integrationKey: string, organizationId: string): string {
+  const bytes = createHash("sha256").update(`${integrationKey}:${organizationId}`).digest().subarray(0, 16);
   bytes[6] = (bytes[6] & 0x0f) | 0x50;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
   const hex = bytes.toString("hex");

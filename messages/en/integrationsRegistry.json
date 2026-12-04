@@ -2726,6 +2726,166 @@
           }
         }
       }
+    },
+    "cnpj": {
+      "actions": {
+        "lookup-cnpj": {
+          "name": "Look up CNPJ",
+          "description": "Look up the public registration data of a Brazilian company from its CNPJ.",
+          "inputs": {
+            "cnpj": {
+              "name": "CNPJ",
+              "description": "The company CNPJ, with or without dots, slash and dash. Letters are accepted (alphanumeric CNPJ)."
+            }
+          },
+          "outputs": {
+            "cnpj": {
+              "name": "CNPJ"
+            },
+            "razao_social": {
+              "name": "Legal name"
+            },
+            "nome_fantasia": {
+              "name": "Trade name"
+            },
+            "natureza_juridica": {
+              "name": "Legal nature"
+            },
+            "codigo_natureza_juridica": {
+              "name": "Legal nature code"
+            },
+            "porte": {
+              "name": "Company size"
+            },
+            "codigo_porte": {
+              "name": "Company size code"
+            },
+            "capital_social": {
+              "name": "Share capital"
+            },
+            "ente_federativo_responsavel": {
+              "name": "Responsible federative entity"
+            },
+            "qualificacao_do_responsavel": {
+              "name": "Responsible person qualification code"
+            },
+            "identificador_matriz_filial": {
+              "name": "Headquarters or branch code"
+            },
+            "descricao_identificador_matriz_filial": {
+              "name": "Headquarters or branch"
+            },
+            "situacao_cadastral": {
+              "name": "Registration status code"
+            },
+            "descricao_situacao_cadastral": {
+              "name": "Registration status"
+            },
+            "data_situacao_cadastral": {
+              "name": "Registration status date"
+            },
+            "motivo_situacao_cadastral": {
+              "name": "Status reason code"
+            },
+            "descricao_motivo_situacao_cadastral": {
+              "name": "Status reason"
+            },
+            "situacao_especial": {
+              "name": "Special status"
+            },
+            "data_situacao_especial": {
+              "name": "Special status date"
+            },
+            "data_inicio_atividade": {
+              "name": "Activity start date"
+            },
+            "cnae_fiscal": {
+              "name": "Main CNAE code"
+            },
+            "cnae_fiscal_descricao": {
+              "name": "Main CNAE"
+            },
+            "cnaes_secundarios": {
+              "name": "Secondary CNAEs"
+            },
+            "descricao_tipo_de_logradouro": {
+              "name": "Street type"
+            },
+            "logradouro": {
+              "name": "Street"
+            },
+            "numero": {
+              "name": "Number"
+            },
+            "complemento": {
+              "name": "Address line 2"
+            },
+            "bairro": {
+              "name": "Neighborhood"
+            },
+            "cep": {
+              "name": "Postal code"
+            },
+            "municipio": {
+              "name": "City"
+            },
+            "codigo_municipio": {
+              "name": "City code (Receita)"
+            },
+            "codigo_municipio_ibge": {
+              "name": "City code (IBGE)"
+            },
+            "uf": {
+              "name": "State"
+            },
+            "pais": {
+              "name": "Country"
+            },
+            "codigo_pais": {
+              "name": "Country code"
+            },
+            "nome_cidade_no_exterior": {
+              "name": "City abroad"
+            },
+            "ddd_telefone_1": {
+              "name": "Phone 1"
+            },
+            "ddd_telefone_2": {
+              "name": "Phone 2"
+            },
+            "ddd_fax": {
+              "name": "Fax"
+            },
+            "email": {
+              "name": "Email"
+            },
+            "opcao_pelo_simples": {
+              "name": "Opted into Simples"
+            },
+            "data_opcao_pelo_simples": {
+              "name": "Simples opt-in date"
+            },
+            "data_exclusao_do_simples": {
+              "name": "Simples exclusion date"
+            },
+            "opcao_pelo_mei": {
+              "name": "Opted into MEI"
+            },
+            "data_opcao_pelo_mei": {
+              "name": "MEI opt-in date"
+            },
+            "data_exclusao_do_mei": {
+              "name": "MEI exclusion date"
+            },
+            "regime_tributario": {
+              "name": "Tax regimes"
+            },
+            "socios": {
+              "name": "Partners"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -1,5 +1,30 @@
 [
   {
+    "version": "0.5.4",
+    "date": "2026-12-01",
+    "title": {
+      "en": "CNPJ lookup in Tables",
+      "pt-BR": "Consulta de CNPJ nas Planilhas"
+    },
+    "placeholder": true,
+    "items": [
+      {
+        "type": "new",
+        "text": {
+          "en": "Tables: new CNPJ provider in Add enrichment. Pick the column with the CNPJ and the Look up CNPJ action reads the company's public registration data from the Receita Federal (Minha Receita, with BrasilAPI as a backup). It needs no account or key. The cell says Found or Not found; open it to see every field, including partners, secondary CNAEs and tax regimes, and turn any line into a column, for example the name of the first or second partner.",
+          "pt-BR": "Planilhas: novo provedor CNPJ em Adicionar enriquecimento. Escolha a coluna com o CNPJ e a ação Consultar CNPJ lê os dados cadastrais públicos da empresa na Receita Federal (Minha Receita, com a BrasilAPI de reserva). Não precisa de conta nem de chave. A célula mostra Found ou Not found; abra-a para ver todos os campos, inclusive sócios, CNAEs secundários e regimes tributários, e transforme qualquer linha em coluna, por exemplo o nome do primeiro ou do segundo sócio."
+        }
+      },
+      {
+        "type": "improvement",
+        "text": {
+          "en": "Tables: the Normalize CNPJ function now also accepts the alphanumeric CNPJ (letters and digits, in force since July 2026), in any case and with or without dots, slash and dash.",
+          "pt-BR": "Planilhas: a função Normalizar CNPJ agora também aceita o CNPJ alfanumérico (letras e números, em vigor desde julho de 2026), em maiúsculas ou minúsculas e com ou sem pontos, barra e traço."
+        }
+      }
+    ]
+  },
+  {
     "version": "0.5.3",
     "date": "2026-12-01",
     "title": {

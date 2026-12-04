@@ -31,7 +31,7 @@ async function namesFor(integrationKey: string, actionKey: string, account?: str
 }
 
 /**
- * A function (AgentService) has no account, so the client sends no connection: the organization's virtual one
+ * A function (AgentService) or a provider with no account (CNPJ) has nothing to connect, so the client sends no connection: the organization's virtual one
  * is used, whatever the request says.
  */
 function functionConnectionId(integrationKey: unknown): string | undefined {

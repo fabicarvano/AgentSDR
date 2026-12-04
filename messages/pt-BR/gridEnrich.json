@@ -91,6 +91,9 @@
         },
         "icypeas": {
           "description": "Descubra e verifique e-mails, encontre perfis profissionais e enriqueça pessoas e empresas."
+        },
+        "cnpj": {
+          "description": "Consulta os dados públicos do CNPJ da Receita Federal."
         }
       }
     },

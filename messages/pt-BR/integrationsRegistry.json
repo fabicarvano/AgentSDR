@@ -2726,6 +2726,166 @@
           }
         }
       }
+    },
+    "cnpj": {
+      "actions": {
+        "lookup-cnpj": {
+          "name": "Consultar CNPJ",
+          "description": "Consulta os dados cadastrais públicos de uma empresa brasileira a partir do CNPJ.",
+          "inputs": {
+            "cnpj": {
+              "name": "CNPJ",
+              "description": "O CNPJ da empresa, com ou sem pontos, barra e traço. Aceita letras (CNPJ alfanumérico)."
+            }
+          },
+          "outputs": {
+            "cnpj": {
+              "name": "CNPJ"
+            },
+            "razao_social": {
+              "name": "Razão social"
+            },
+            "nome_fantasia": {
+              "name": "Nome fantasia"
+            },
+            "natureza_juridica": {
+              "name": "Natureza jurídica"
+            },
+            "codigo_natureza_juridica": {
+              "name": "Código da natureza jurídica"
+            },
+            "porte": {
+              "name": "Porte"
+            },
+            "codigo_porte": {
+              "name": "Código do porte"
+            },
+            "capital_social": {
+              "name": "Capital social"
+            },
+            "ente_federativo_responsavel": {
+              "name": "Ente federativo responsável"
+            },
+            "qualificacao_do_responsavel": {
+              "name": "Código da qualificação do responsável"
+            },
+            "identificador_matriz_filial": {
+              "name": "Código de matriz ou filial"
+            },
+            "descricao_identificador_matriz_filial": {
+              "name": "Matriz ou filial"
+            },
+            "situacao_cadastral": {
+              "name": "Código da situação cadastral"
+            },
+            "descricao_situacao_cadastral": {
+              "name": "Situação cadastral"
+            },
+            "data_situacao_cadastral": {
+              "name": "Data da situação cadastral"
+            },
+            "motivo_situacao_cadastral": {
+              "name": "Código do motivo da situação"
+            },
+            "descricao_motivo_situacao_cadastral": {
+              "name": "Motivo da situação cadastral"
+            },
+            "situacao_especial": {
+              "name": "Situação especial"
+            },
+            "data_situacao_especial": {
+              "name": "Data da situação especial"
+            },
+            "data_inicio_atividade": {
+              "name": "Data de início da atividade"
+            },
+            "cnae_fiscal": {
+              "name": "Código do CNAE principal"
+            },
+            "cnae_fiscal_descricao": {
+              "name": "CNAE principal"
+            },
+            "cnaes_secundarios": {
+              "name": "CNAEs secundários"
+            },
+            "descricao_tipo_de_logradouro": {
+              "name": "Tipo de logradouro"
+            },
+            "logradouro": {
+              "name": "Logradouro"
+            },
+            "numero": {
+              "name": "Número"
+            },
+            "complemento": {
+              "name": "Complemento"
+            },
+            "bairro": {
+              "name": "Bairro"
+            },
+            "cep": {
+              "name": "CEP"
+            },
+            "municipio": {
+              "name": "Município"
+            },
+            "codigo_municipio": {
+              "name": "Código do município (Receita)"
+            },
+            "codigo_municipio_ibge": {
+              "name": "Código do município (IBGE)"
+            },
+            "uf": {
+              "name": "UF"
+            },
+            "pais": {
+              "name": "País"
+            },
+            "codigo_pais": {
+              "name": "Código do país"
+            },
+            "nome_cidade_no_exterior": {
+              "name": "Cidade no exterior"
+            },
+            "ddd_telefone_1": {
+              "name": "Telefone 1"
+            },
+            "ddd_telefone_2": {
+              "name": "Telefone 2"
+            },
+            "ddd_fax": {
+              "name": "Fax"
+            },
+            "email": {
+              "name": "E-mail"
+            },
+            "opcao_pelo_simples": {
+              "name": "Optante pelo Simples"
+            },
+            "data_opcao_pelo_simples": {
+              "name": "Data de opção pelo Simples"
+            },
+            "data_exclusao_do_simples": {
+              "name": "Data de exclusão do Simples"
+            },
+            "opcao_pelo_mei": {
+              "name": "Optante pelo MEI"
+            },
+            "data_opcao_pelo_mei": {
+              "name": "Data de opção pelo MEI"
+            },
+            "data_exclusao_do_mei": {
+              "name": "Data de exclusão do MEI"
+            },
+            "regime_tributario": {
+              "name": "Regimes tributários"
+            },
+            "socios": {
+              "name": "Sócios"
+            }
+          }
+        }
+      }
     }
   }
 }

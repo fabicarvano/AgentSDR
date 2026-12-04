@@ -115,6 +115,11 @@ export type IntegrationDefinition = {
   websiteUrl: string;
   /** Preferred local or remote SVG/logo asset. */
   iconUrl?: string;
+  /**
+   * A provider that needs no account (public sources, no key): it is listed like any provider but always counts as
+   * connected, through the organization's virtual connection (see `virtualConnectionFor`). It has nothing to add or verify.
+   */
+  noAccount?: boolean;
   iconText: string;
   iconBackground: string;
   auth: {

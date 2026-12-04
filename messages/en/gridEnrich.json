@@ -91,6 +91,9 @@
         },
         "icypeas": {
           "description": "Discover and verify emails, find professional profiles, and enrich people and companies."
+        },
+        "cnpj": {
+          "description": "Look up the public CNPJ data of Brazilian companies from the Receita Federal."
         }
       }
     },

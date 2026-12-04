@@ -9,6 +9,14 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+### Added
+
+- Tables: a CNPJ provider in Add enrichment. "Look up CNPJ" reads a company's public registration data from the Receita Federal (Minha Receita, with BrasilAPI as a backup when the first is down), with no account or key. The cell shows Found or Not found; the full answer, including partners, secondary CNAEs and tax regimes, opens in the cell panel, and any line of it can become a column.
+
+### Changed
+
+- Tables: the Normalize CNPJ function accepts the alphanumeric CNPJ (letters and digits) as well as the numeric one.
+
 ## [0.5.3] - 2026-12-01
 
 Upgrading from 0.5.2 needs a database migration: run

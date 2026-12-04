@@ -146,6 +146,9 @@ filled by whichever deployment's worker is live — test those after a deploy.
 | J7 | Async provider (waiting for provider) | Cell shows waiting, then the result |
 | J8 | Provider error (bad key / rate limit) | Clear error on the cell |
 | J9 | Chain: enrichment output feeds an AI column (auto-run) **$** | AI runs only after the email arrives |
+| J10 | CNPJ provider (no account) on a real CNPJ, a made-up one that passes the check digits, and a forced failure (block `CNPJ_PRIMARY_BASE_URL`, then both) | Cell shows Found / Not found / an error; BrasilAPI is used only on timeout, network error, 429 or 5xx |
+| J11 | Open a CNPJ cell, Response tab; create a column from `socios` → 0 → `nome_socio` and one from a root field (`razao_social`) | The 48 fields, three of them lists (`socios`, `cnaes_secundarios`, `regime_tributario`); both columns filled |
+| J12 | CNPJ input as a masked CNPJ, an alphanumeric CNPJ, a wrong check digit and an empty cell | Mask and alphanumeric work; wrong digit shows "Invalid CNPJ: wrong format or check digit" with no call; empty cell is skipped. Compare with the Snov.io column on the same rows |
 
 ## K. HTTP API column
 

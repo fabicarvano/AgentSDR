@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { AGENTSERVICE_KEY, agentServiceConnectionIdFor } from "@/lib/integrations/agentservice/connection";
-import { getIntegration, integrationKind } from "@/lib/integrations/catalog";
+import { AGENTSERVICE_KEY, virtualConnectionIdFor } from "@/lib/integrations/agentservice/connection";
+import { INTEGRATIONS, getIntegration, integrationKind } from "@/lib/integrations/catalog";
 import {
   decryptIntegrationCredential,
   decryptIntegrationCredentials,
@@ -51,8 +51,8 @@ function toConnection(provider: GridProvider, hasCredentialRecord = false): Inte
 }
 
 /**
- * Functions (AgentService) run inside AgentSDR: there is no account, nothing to
- * list or connect. The runner still resolves every enrichment column through a
+ * Functions (AgentService) run inside AgentSDR, and a provider with `noAccount` (CNPJ: public sources, no key) has
+ * nothing to connect either: there is no account, nothing to list or connect. The runner still resolves every enrichment column through a
  * connection, so each organization has one virtual connection for them: always
  * enabled and verified, with no row in grid_providers and no credentials.
  *
@@ -62,11 +62,13 @@ function toConnection(provider: GridProvider, hasCredentialRecord = false): Inte
  * column type of their own that runs without a connection ("Option B").
  */
 export function virtualConnectionFor(integrationKey: string): IntegrationConnection | null {
-  if (integrationKey !== AGENTSERVICE_KEY) return null;
+  const definition = getIntegration(integrationKey);
+  // Functions (AgentService) and providers that declare `noAccount` (public sources, no key).
+  if (!definition || !(integrationKey === AGENTSERVICE_KEY || definition.noAccount)) return null;
   return {
-    id: agentServiceConnectionIdFor(currentOrganizationId()),
-    integrationKey: AGENTSERVICE_KEY,
-    name: "AgentService",
+    id: virtualConnectionIdFor(integrationKey, currentOrganizationId()),
+    integrationKey,
+    name: definition.name,
     enabled: true,
     configured: true,
     verified: true,
@@ -74,8 +76,11 @@ export function virtualConnectionFor(integrationKey: string): IntegrationConnect
 }
 
 function virtualConnectionById(id: string): IntegrationConnection | null {
-  const connection = virtualConnectionFor(AGENTSERVICE_KEY);
-  return connection?.id === id ? connection : null;
+  for (const definition of INTEGRATIONS) {
+    const connection = virtualConnectionFor(definition.key);
+    if (connection?.id === id) return connection;
+  }
+  return null;
 }
 
 export async function listIntegrationConnections(integrationKey: string) {
@@ -106,8 +111,8 @@ export async function createIntegrationConnection(input: {
   credentials: Record<string, string>;
 }) {
   const integration = getIntegration(input.integrationKey);
-  // A function has no account to add.
-  if (!integration || integrationKind(integration) === "function") throw new Error("Unknown integration");
+  // A function, or a provider with no account, has no account to add.
+  if (!integration || integrationKind(integration) === "function" || integration.noAccount) throw new Error("Unknown integration");
   const allowedFields = new Set(integration.auth.fields.map((field) => field.key));
   if (Object.keys(input.credentials).some((key) => !allowedFields.has(key))) {
     throw new Error("One or more credential fields are invalid");

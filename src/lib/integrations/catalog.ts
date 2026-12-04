@@ -3,6 +3,7 @@ import type { IntegrationOutputConfig } from "@/lib/grid/types";
 import { AGENTSERVICE } from "./agentservice/definition";
 import { APOLLO } from "./apollo/definition";
 import { CLEANLIST } from "./cleanlist/definition";
+import { CNPJ } from "./cnpj/definition";
 import { COMPANYENRICH } from "./companyenrich/definition";
 import { CONTACTOUT } from "./contactout/definition";
 import { FINDYMAIL } from "./findymail/definition";
@@ -54,6 +55,7 @@ export const INTEGRATIONS: readonly IntegrationDefinition[] = [
   SEMRUSH,
   ROCKETREACH,
   ICYPEAS,
+  CNPJ,
   // A function, not a provider (kind "function"). It stays in this list because the runner, the handler
   // registry and saved columns resolve it by key; the interface reads the two filtered lists below.
   AGENTSERVICE,

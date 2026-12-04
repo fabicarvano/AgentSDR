@@ -448,6 +448,8 @@ unless noted.
 | `GRID_WORKER_POLL_MS` | `1000` | How often the enrichment worker looks for cells to run. | `src/lib/grid/worker.ts` |
 | `GRID_WORKER_CONCURRENCY` | `8` | Enrichment cells processed at once. Lower it if a provider rate-limits you. | `src/lib/grid/worker.ts` |
 | `GRID_CELL_TIMEOUT_MS` | `30000` | Per-cell timeout. | `src/lib/grid/worker.ts` |
+| `CNPJ_PRIMARY_BASE_URL` | `https://minhareceita.org` | Base address of the main source of the CNPJ enrichment provider (Minha Receita). A trailing slash is ignored; empty means the default. | `src/lib/integrations/cnpj/config.ts` |
+| `CNPJ_FALLBACK_BASE_URL` | `https://brasilapi.com.br` | Base address of the reserve source (BrasilAPI), asked only when the main one times out, cannot be reached, or answers 429 or a 5xx error. Same rules. | `src/lib/integrations/cnpj/config.ts` |
 | `CRM_WORKER_POLL_MS` | `1000` (minimum `100`) | CRM job poll interval. | `src/lib/crm/worker.ts` |
 | `CRM_WORKER_CONCURRENCY` | `4` (minimum `1`) | CRM jobs processed at once. | `src/lib/crm/worker.ts` |
 | `CRM_WORKER_STALE_LOCK_MS` | `300000` (minimum `1000`) | Age after which a claimed CRM job is treated as abandoned and re-queued. | `src/lib/crm/worker.ts` |

@@ -59,7 +59,7 @@ type Step = "setup" | "outputs";
  */
 const INTEGRATION_KEYS = [
   "apollo", "cleanlist", "companyenrich", "snov", "millionverifier", "contactout", "findymail", "fullenrich",
-  "hunter", "leadmagic", "lusha", "zerobounce", "similarweb", "semrush", "rocketreach", "icypeas",
+  "hunter", "leadmagic", "lusha", "zerobounce", "similarweb", "semrush", "rocketreach", "icypeas", "cnpj",
 ] as const;
 const _enrichmentsCovered: Record<(typeof INTEGRATION_KEYS)[number], { description: string }> =
   {} as Messages["gridEnrich"]["registry"]["integrations"];
@@ -908,6 +908,8 @@ export default function EnrichmentDialog({
                 </div>
               </section>
 
+              {/* A provider with no account (CNPJ) has nothing to connect: the organization's virtual connection is used. */}
+              {!integration?.noAccount && (
               <section className="mb-4 overflow-hidden rounded-xl border border-stroke-soft-200 bg-bg-white-0">
                 <h3 className="bg-bg-weak-50 px-4 py-3 text-[14px] font-semibold text-text-strong-950">{t("account.title")}</h3>
                 <div className="p-4">
@@ -943,6 +945,7 @@ export default function EnrichmentDialog({
                   )}
                 </div>
               </section>
+              )}
 
               {mappingSection(t("columnMapping.title"))}
 

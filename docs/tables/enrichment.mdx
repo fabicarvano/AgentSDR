@@ -4,7 +4,7 @@ description: "Connect data providers such as Apollo, Hunter and Lusha, and add e
 icon: "zap"
 ---
 
-An enrichment column calls a data provider once per row. You map the provider's inputs (for example a LinkedIn URL) to columns in your table, pick which results you want, and each result becomes its own column. AgentSDR supports 16 providers. To clean data inside AgentSDR without a provider, see [Functions](/tables/functions).
+An enrichment column calls a data provider once per row. You map the provider's inputs (for example a LinkedIn URL) to columns in your table, pick which results you want, and each result becomes its own column. AgentSDR supports 17 providers. To clean data inside AgentSDR without a provider, see [Functions](/tables/functions).
 
 ## Connect a provider account
 
@@ -45,9 +45,9 @@ Some actions are searches that take filters (Cleanlist's people and company sear
 
 Providers that work asynchronously, such as FullEnrich and RocketReach, show the cell as **Waiting for provider...** until the result arrives. See [Tables](/tables/overview) for statuses and retries.
 
-## The 16 providers
+## The 17 providers
 
-Each provider's setup screen lists the credentials it needs and the actions it offers.
+Each provider's setup screen lists the credentials it needs and the actions it offers. CNPJ is the exception: it needs no account, so there is nothing to connect (see [CNPJ](#cnpj)).
 
 ### Email and person lookup
 
@@ -74,6 +74,10 @@ Each provider's setup screen lists the credentials it needs and the actions it o
 - **Similarweb** (API key): monthly visits, traffic by geography, pages per visit, bounce rate, average visit duration, global traffic rank and website technologies.
 - **Semrush** (API key): traffic analytics, paid search competitors, traffic sources, top pages, social media engagement and geographic distribution.
 
+### Brazilian company registry
+
+- **CNPJ** (no account, no credentials): one action, **Look up CNPJ**, that returns the public registration data of a Brazilian company from the Receita Federal.
+
 ### What the typical outputs are
 
 | Action type | Typical inputs | Typical outputs |
@@ -83,8 +87,29 @@ Each provider's setup screen lists the credentials it needs and the actions it o
 | Verify email | Email | Status or result, plus flags such as disposable, webmail or catch-all |
 | Enrich person | LinkedIn URL or email | Name, job title, company, location |
 | Enrich company | Company domain | Company name, industry, employee count, LinkedIn page, and in some providers revenue or technologies |
+| Look up CNPJ | CNPJ (text or number) | Legal name, trade name, registration status, main CNAE, address, phones, email, Simples and MEI options, partners |
 
 Check each action's output list in the setup screen for the exact fields. Some also return a full raw record as JSON.
+
+## CNPJ
+
+The **CNPJ** provider looks up a Brazilian company from its CNPJ. Unlike the other providers it has no account to connect: pick **CNPJ** in the catalog, then **Look up CNPJ**. There is no **Account** dropdown and nothing is billed.
+
+1. Map the **CNPJ** input to a text or number column. The number can have dots, slash and dash or not, and letters are accepted (the alphanumeric CNPJ, in force since July 2026). An empty cell is skipped like any empty required input. A CNPJ with a wrong format or check digit is not sent to any service: the cell shows the error **Invalid CNPJ: wrong format or check digit**.
+2. Tick the outputs you want, as in any other provider. You must tick at least one. The action runs once per row however many you choose.
+3. The cell shows **Found** when the company exists and **Not found** when the Receita has no such CNPJ. If both services are unavailable, the cell shows an error and the run can be retried.
+
+AgentSDR asks Minha Receita first. It asks BrasilAPI only when Minha Receita times out, cannot be reached, or answers 429 or a 5xx error after two attempts. A "not found" answer from Minha Receita is final: BrasilAPI is not asked. Both answers are read into the same record, so the result does not depend on which one replied.
+
+### Open the cell
+
+Click the cell to open it. The **Response** tab lists the 48 fields of the record, three of them lists: `socios` (partners), `cnaes_secundarios` (secondary activities) and `regime_tributario` (tax regimes by year). Any line of the tree can become a column, including a line inside a list. For example, `socios` → `0` → `nome_socio` makes a column with the first partner's name, and a line at the root such as `razao_social` or `descricao_situacao_cadastral` makes a column from that field.
+
+<Note>
+The two sources are public community services with no guarantee of availability. AgentSDR spaces its calls to each (at most 2 at once, 300 ms apart), so a large table takes a while. To point at other addresses, see `CNPJ_PRIMARY_BASE_URL` and `CNPJ_FALLBACK_BASE_URL` in [Configuration](/configuration).
+</Note>
+
+To only clean or validate a CNPJ without looking it up, use [Normalize CNPJ](/tables/functions).
 
 ## Credits and cost
 
