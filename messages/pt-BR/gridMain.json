@@ -184,7 +184,7 @@
       "selectAllRows": "Selecionar todas as linhas desta página",
       "deselectRow": "Desmarcar linha {number}",
       "selectRow": "Selecionar linha {number}",
-      "noResult": "Sem resultado",
+      "noResult": "Não encontrado",
       "queued": "Na fila…",
       "running": "Executando…",
       "waitingProvider": "Aguardando o provedor…",
@@ -197,6 +197,10 @@
       "true": "Verdadeiro",
       "false": "Falso",
       "valueLabels": {
+        "status": {
+          "found": "Encontrado",
+          "notFound": "Não encontrado"
+        },
         "firstConnection": {
           "yes": "Sim",
           "no": "Não",

@@ -165,7 +165,7 @@
       "outcome": "Resultado",
       "outcomes": {
         "hit": "Encontrado",
-        "miss": "Sem resultado",
+        "miss": "Não encontrado",
         "error": "Erro",
         "skipped": "Ignorado"
       },

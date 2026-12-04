@@ -3,6 +3,7 @@ import { isFunctionKey, getIntegration } from "@/lib/integrations/catalog";
 import {
   createIntegrationConnection,
   listIntegrationConnections,
+  virtualConnectionFor,
 } from "@/lib/grid/providers";
 import { authContextErrorResponse, requirePermission, withOrgContext } from "@/lib/auth/context";
 import { apiErrorBody } from "@/lib/http/apiErrors";
@@ -19,6 +20,9 @@ export async function GET(
       if (!getIntegration(integrationKey) || isFunctionKey(integrationKey)) {
         return NextResponse.json(apiErrorBody("notFound", "integration not found"), { status: 404 });
       }
+      // A provider with no account (CNPJ) has one virtual connection and nothing stored.
+      const virtual = virtualConnectionFor(integrationKey);
+      if (virtual) return NextResponse.json({ connections: [virtual] });
       return NextResponse.json({ connections: await listIntegrationConnections(integrationKey) });
     });
   } catch (error) {
@@ -36,8 +40,8 @@ export async function POST(
     return await withOrgContext(request, async (ctx) => {
       requirePermission(ctx, { integrations: ["manage"] });
       const { integrationKey } = await params;
-      // Nor an account to add.
-      if (isFunctionKey(integrationKey)) {
+      // Nor an account to add (a function, or a provider with no account).
+      if (isFunctionKey(integrationKey) || getIntegration(integrationKey)?.noAccount) {
         return NextResponse.json(apiErrorBody("notFound", "integration not found"), { status: 404 });
       }
       let body: { name?: string; credentials?: Record<string, string> };

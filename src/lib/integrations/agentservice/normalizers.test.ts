@@ -268,6 +268,28 @@ describe("normalizeCnpjCell", () => {
     expect(normalizeCnpjCell("")).toEqual(INVALID);
     expect(normalizeCnpjCell("abc")).toEqual(INVALID);
   });
+
+  test("an alphanumeric CNPJ is checked with ASCII minus 48 (the Receita's own example)", () => {
+    expect(normalizeCnpjCell("12.ABC.345/01DE-35")).toEqual({ cnpj: "12ABC34501DE35", isValid: true, isHeadquarters: false });
+    expect(normalizeCnpjCell("12ABC34501DE34")).toEqual(INVALID);
+  });
+
+  test("letters in lower case and spaces are read like the upper-case text", () => {
+    expect(normalizeCnpjCell(" 12.abc.345/01de-35 ")).toEqual(normalizeCnpjCell("12ABC34501DE35"));
+  });
+
+  test("the last two characters must be digits", () => {
+    expect(normalizeCnpjCell("12ABC34501DEAB")).toEqual(INVALID);
+  });
+
+  test("a text with a prefix still reads by its digits, as before", () => {
+    expect(normalizeCnpjCell("CNPJ 11.222.333/0001-81")).toEqual({ cnpj: "11222333000181", isValid: true, isHeadquarters: true });
+  });
+
+  test("a real CNPJ (Petrobras headquarters) is valid", () => {
+    expect(normalizeCnpjCell("33.000.167/0001-01")).toEqual({ cnpj: "33000167000101", isValid: true, isHeadquarters: true });
+    expect(normalizeCnpjCell("33000167000102")).toEqual(INVALID);
+  });
 });
 
 describe("normalizeJobTitleCell", () => {

@@ -197,6 +197,10 @@
       "true": "True",
       "false": "False",
       "valueLabels": {
+        "status": {
+          "found": "Found",
+          "notFound": "Not found"
+        },
         "firstConnection": {
           "yes": "Yes",
           "no": "No",

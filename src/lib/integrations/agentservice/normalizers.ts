@@ -146,30 +146,42 @@ export function normalizeNameCell(raw: string): NameCellResult {
 
 export type CnpjCellResult = { cnpj: string | null; isValid: boolean; isHeadquarters: boolean | null };
 
-function cnpjCheckDigit(digits: string): number {
-  // Weights run 2..9 from the right, wrapping; the 13th digit uses 12 digits, the 14th uses 13.
+function cnpjCheckDigit(chars: string): number {
+  // A character's value is its ASCII code minus 48 ("0".."9" = 0..9, "A".."Z" = 17..42), so the same rule covers
+  // the numeric CNPJ and the alphanumeric one. Weights run 2..9 from the right, wrapping; the 13th check
+  // character uses 12 characters, the 14th uses 13.
   let sum = 0;
   let weight = 2;
-  for (let i = digits.length - 1; i >= 0; i--) {
-    sum += Number(digits[i]) * weight;
+  for (let i = chars.length - 1; i >= 0; i--) {
+    sum += (chars.charCodeAt(i) - 48) * weight;
     weight = weight === 9 ? 2 : weight + 1;
   }
   const rest = sum % 11;
   return rest < 2 ? 0 : 11 - rest;
 }
 
+function validCnpj(candidate: string): boolean {
+  // 12 letters or digits, then 2 digits. One character repeated 14 times passes the checksum and is not a CNPJ.
+  if (!/^[A-Z0-9]{12}\d{2}$/.test(candidate) || /^(.)\1{13}$/.test(candidate)) return false;
+  const first = cnpjCheckDigit(candidate.slice(0, 12));
+  const second = cnpjCheckDigit(candidate.slice(0, 12) + first);
+  return candidate.slice(12) === `${first}${second}`;
+}
+
 /**
- * Digits only, check digits verified, and headquarters (order block `0001`) told from a branch.
+ * Letters and digits (the alphanumeric CNPJ, in force since July 2026) or digits only, check digits verified, and
+ * headquarters (order block `0001`) told from a branch. Case, spaces and punctuation are ignored; if a text with extra
+ * words ("CNPJ 11.222...") does not read as 14 characters, its digits alone are tried, as before.
  * A number cell lost its leading zeros on import, so it is padded back to 14; a text cell is not.
  */
 export function normalizeCnpjCell(raw: string | number): CnpjCellResult {
-  const invalid: CnpjCellResult = { cnpj: null, isValid: false, isHeadquarters: null };
-  const digits = typeof raw === "number" ? String(raw).padStart(14, "0") : raw.replace(/\D/g, "");
-  if (!/^\d{14}$/.test(digits) || /^(\d)\1{13}$/.test(digits)) return invalid;
-  const first = cnpjCheckDigit(digits.slice(0, 12));
-  const second = cnpjCheckDigit(digits.slice(0, 12) + first);
-  if (digits.slice(12) !== `${first}${second}`) return invalid;
-  return { cnpj: digits, isValid: true, isHeadquarters: digits.slice(8, 12) === "0001" };
+  const candidates =
+    typeof raw === "number"
+      ? [String(raw).padStart(14, "0")]
+      : [raw.toUpperCase().replace(/[^A-Z0-9]/g, ""), raw.replace(/\D/g, "")];
+  const cnpj = candidates.find(validCnpj);
+  if (!cnpj) return { cnpj: null, isValid: false, isHeadquarters: null };
+  return { cnpj, isValid: true, isHeadquarters: cnpj.slice(8, 12) === "0001" };
 }
 
 export type JobLevel = "c_level" | "vp" | "director" | "manager" | "coordinator" | "analyst" | "assistant" | "unknown";
