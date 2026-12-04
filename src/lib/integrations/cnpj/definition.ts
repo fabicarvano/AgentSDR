@@ -6,7 +6,7 @@ import type { IntegrationDefinition } from "../types";
  * them; the only rename is `qsa` → `socios`). They are the outputs a person can tick when adding the column; any
  * other line of the answer, inside a list too, is added later from the cell's panel.
  */
-export const CNPJ_FIELDS: ReadonlyArray<{ key: string; name: string; columnType: StaticColumnType }> = [
+export const CNPJ_FIELDS: ReadonlyArray<{ key: string; name: string; columnType: StaticColumnType; currency?: string }> = [
   { key: "cnpj", name: "CNPJ", columnType: "text" },
   { key: "razao_social", name: "Legal name", columnType: "text" },
   { key: "nome_fantasia", name: "Trade name", columnType: "text" },
@@ -14,7 +14,7 @@ export const CNPJ_FIELDS: ReadonlyArray<{ key: string; name: string; columnType:
   { key: "codigo_natureza_juridica", name: "Legal nature code", columnType: "number" },
   { key: "porte", name: "Company size", columnType: "text" },
   { key: "codigo_porte", name: "Company size code", columnType: "number" },
-  { key: "capital_social", name: "Share capital", columnType: "currency" },
+  { key: "capital_social", name: "Share capital", columnType: "currency", currency: "BRL" },
   { key: "ente_federativo_responsavel", name: "Responsible federative entity", columnType: "text" },
   { key: "qualificacao_do_responsavel", name: "Responsible person qualification code", columnType: "number" },
   { key: "identificador_matriz_filial", name: "Headquarters or branch code", columnType: "number" },

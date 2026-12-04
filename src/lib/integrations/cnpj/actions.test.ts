@@ -47,6 +47,7 @@ describe("cnpj catalog entry", () => {
 
   test("share capital is a currency column and the list columns show as Found", () => {
     expect(action.outputs.find((output) => output.key === "capital_social")?.columnType).toBe("currency");
+    expect(action.outputs.find((output) => output.key === "capital_social")?.currency).toBe("BRL");
     expect(action.listsAsFound).toBe(true);
     // Other providers keep showing their lists as JSON until each one opts in.
     expect(getIntegrationAction("snov", "profile-by-email")?.listsAsFound).toBeUndefined();

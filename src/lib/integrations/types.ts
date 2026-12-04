@@ -53,6 +53,8 @@ export type ActionOutputDefinition = {
   name: string;
   description?: string;
   columnType: StaticColumnType;
+  /** ISO 4217 code a currency output is shown in ("BRL"). Without it the amount shows grouped, with no symbol. */
+  currency?: string;
   example?: string;
 };
 

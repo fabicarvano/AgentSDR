@@ -593,13 +593,15 @@ function RunnerValueCell(props: ICellRendererParams<RowData> & { onRun?: (rowId:
 // Same wording the action cell stores for a hit (a status value, shown as the mold shows it), not interface text.
 const FOUND_VALUE = "Found";
 
-function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceColumnKey?: string; valueType?: ColumnType; ungrouped?: boolean; listAsFound?: boolean }) {
+function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceColumnKey?: string; valueType?: ColumnType; ungrouped?: boolean; listAsFound?: boolean; currency?: string }) {
   const t = useTranslations("gridMain.grid");
   const format = useFormatter();
   if (props.node.rowPinned === "top") return props.value ?? "";
   // A list of an action that asks for it: "Found" (the list opens in the details panel), nothing when empty.
   if (props.listAsFound && Array.isArray(props.value)) {
-    return props.value.length ? <span className="text-emerald-700 dark:text-emerald-400">{FOUND_VALUE}</span> : "";
+    return props.value.length
+      ? <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400"><RiCheckboxCircleLine className="size-4" />{FOUND_VALUE}</span>
+      : "";
   }
   if (props.value !== undefined && props.value !== null && props.value !== "") {
     const type = props.valueType ?? "text";
@@ -621,6 +623,10 @@ function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceCol
       if (!Number.isNaN(parsed.getTime())) return format.dateTime(parsed, { dateStyle: "short", timeStyle: "medium" });
     }
     if (type === "number" && Number.isFinite(Number(props.value))) return format.number(Number(props.value), props.ungrouped ? { useGrouping: false } : undefined);
+    if (type === "currency" && props.value !== "" && Number.isFinite(Number(props.value))) {
+      // Thousands, decimals and symbol follow the viewer's language; the stored value stays the plain number.
+      return format.number(Number(props.value), props.currency ? { style: "currency", currency: props.currency } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
     if (type === "boolean") {
       const checked = props.value === true || props.value === 1 || String(props.value).toLowerCase() === "true";
       return <span className="flex items-center gap-1.5"><RiCheckboxCircleLine className={`size-4 ${checked ? "text-emerald-600 dark:text-emerald-400" : "text-text-disabled-300"}`} />{checked ? t("true") : t("false")}</span>;
@@ -2484,6 +2490,8 @@ export default function GridClient({
                 valueType,
                 ungrouped: UNGROUPED_NUMBER_NAME.test(c.name),
                 listAsFound: Boolean(getIntegrationAction((c.config as IntegrationOutputConfig).integrationKey, (c.config as IntegrationOutputConfig).actionKey)?.listsAsFound),
+                currency: getIntegrationAction((c.config as IntegrationOutputConfig).integrationKey, (c.config as IntegrationOutputConfig).actionKey)
+                  ?.outputs.find((output) => output.key === (c.config as IntegrationOutputConfig).outputKey)?.currency,
               }
             : aiOutput
               ? { sourceColumnKey: aiOutput.sourceColumnKey, valueType, ungrouped: UNGROUPED_NUMBER_NAME.test(c.name) }
