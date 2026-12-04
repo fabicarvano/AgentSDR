@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.5.4",
+    "date": "2026-12-04",
+    "placeholder": true,
+    "title": {
+      "en": "Remove LinkedIn accounts",
+      "pt-BR": "Remover contas do LinkedIn"
+    },
+    "items": [
+      {
+        "type": "new",
+        "text": {
+          "en": "LinkedIn: Remove account in the account menu deletes the account from Unipile and AgentSDR, even when it has expired. Leads, connections and searches stay, with no account.",
+          "pt-BR": "LinkedIn: Remover conta, no menu da conta, apaga a conta do Unipile e do AgentSDR, mesmo quando ela expirou. Leads, conexões e buscas ficam, sem conta."
+        }
+      }
+    ]
+  },
+  {
     "version": "0.5.3",
     "date": "2026-12-01",
     "title": {
