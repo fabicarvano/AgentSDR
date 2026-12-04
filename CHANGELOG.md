@@ -9,6 +9,10 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+### Changed
+
+- Tables: Hunter emails and the Snov related domains, social profiles and jobs columns show Found, and opening one shows only that list in the cell panel.
+
 ## [0.5.4] - 2026-12-04
 
 No database migration.

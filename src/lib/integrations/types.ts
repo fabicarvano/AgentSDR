@@ -55,6 +55,11 @@ export type ActionOutputDefinition = {
   columnType: StaticColumnType;
   /** ISO 4217 code a currency output is shown in ("BRL"). Without it the amount shows grouped, with no symbol. */
   currency?: string;
+  /**
+   * Where this output's list sits in the stored provider response (a JSON pointer, "/data/emails"), for an action
+   * with `listsAsFound`. Without it the list is looked up at the root of the response under the output key.
+   */
+  listPointer?: string;
   example?: string;
 };
 

@@ -49,8 +49,8 @@ describe("cnpj catalog entry", () => {
     expect(action.outputs.find((output) => output.key === "capital_social")?.columnType).toBe("currency");
     expect(action.outputs.find((output) => output.key === "capital_social")?.currency).toBe("BRL");
     expect(action.listsAsFound).toBe(true);
-    // Other providers keep showing their lists as JSON until each one opts in.
-    expect(getIntegrationAction("snov", "profile-by-email")?.listsAsFound).toBeUndefined();
+    // Providers that have not opted in keep showing their lists as JSON.
+    expect(getIntegrationAction("snov", "linkedin-profile-info")?.listsAsFound).toBeUndefined();
   });
 
   test("the outputs are the 48 fields of the record", () => {
