@@ -11,8 +11,8 @@
       {
         "type": "improvement",
         "text": {
-          "en": "Tables: Hunter emails and the Snov related domains, social profiles and jobs columns now show Found, and opening one shows only that list in the cell panel instead of the whole answer.",
-          "pt-BR": "Planilhas: as colunas de e-mails do Hunter e de domínios relacionados, perfis sociais e empregos do Snov agora mostram Encontrado, e ao abrir uma delas o painel da célula mostra só aquela lista, em vez da resposta inteira."
+          "en": "Tables: list columns of Hunter, Snov, Apollo, Cleanlist, CompanyEnrich, Icypeas, RocketReach, Leadmagic and Semrush (emails, phones, people, jobs, domains and so on) now show Found, and opening one shows only that list in the cell panel instead of the whole answer.",
+          "pt-BR": "Planilhas: as colunas de lista do Hunter, Snov, Apollo, Cleanlist, CompanyEnrich, Icypeas, RocketReach, Leadmagic e Semrush (e-mails, telefones, pessoas, vagas, domínios e outras) agora mostram Encontrado, e ao abrir uma delas o painel da célula mostra só aquela lista, em vez da resposta inteira."
         }
       }
     ]
