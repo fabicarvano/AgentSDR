@@ -9,7 +9,7 @@ import { accountNotFoundResponse } from "@/lib/linkedin/http-errors";
 import { apiErrorBody } from "@/lib/http/apiErrors";
 import { deleteLinkedInAccount } from "@/services/unipile.service";
 import { isPlatformNotConnectedError } from "@/lib/platform/credentials";
-import { removeAccount } from "@/lib/linkedin/removeAccount";
+import { isCredentialsRejected, removeAccount } from "@/lib/linkedin/removeAccount";
 import { serializeError } from "@/lib/linkedin/serializeError";
 import {
   DEFAULT_WORK_DAYS,
@@ -120,7 +120,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 // rest: campaign links and the 1st-connection list go with it (CASCADE); leads,
 // connections and searches stay, with no account (SET NULL). Works for any
 // status, so an expired account can be removed too. Without Unipile credentials
-// the account is removed here only (`localOnly`); a real Unipile error keeps it.
+// the account is removed here only (`localOnly`), and so it is when Unipile rejects
+// the saved key (401/403); any other Unipile error keeps it.
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   return withLinkedinOrg(req, async () => {
     const { id } = await params;
@@ -137,7 +138,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
         deleteLocal: async () => {
           await db.delete(linkedInAccounts).where(and(inOrg(linkedInAccounts), eq(linkedInAccounts.id, id)));
         },
-        isNotConnectedError: isPlatformNotConnectedError,
+        isNotConnectedError: (error) => isPlatformNotConnectedError(error) || isCredentialsRejected(error),
       });
 
       if (outcome.kind === "unipile_error") {

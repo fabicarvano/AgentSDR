@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { removeAccount } from "./removeAccount";
+import { isCredentialsRejected, removeAccount } from "./removeAccount";
 
 function setup(opts: { remoteError?: Error; notConnected?: boolean; localError?: Error } = {}) {
   const calls: string[] = [];
@@ -40,5 +40,21 @@ describe("removeAccount", () => {
   test("propagates a local delete failure", async () => {
     const { deps } = setup({ localError: new Error("db down") });
     await expect(removeAccount(deps)).rejects.toThrow("db down");
+  });
+});
+
+describe("isCredentialsRejected", () => {
+  test("is true for a 401 or 403 wherever the SDK puts the status", () => {
+    expect(isCredentialsRejected({ status: 401 })).toBe(true);
+    expect(isCredentialsRejected({ body: { status: 403 } })).toBe(true);
+    expect(isCredentialsRejected({ response: { status: 401 } })).toBe(true);
+  });
+
+  test("is false for server errors, other statuses and non-objects", () => {
+    expect(isCredentialsRejected({ status: 502 })).toBe(false);
+    expect(isCredentialsRejected({ body: { status: 404 } })).toBe(false);
+    expect(isCredentialsRejected(new Error("boom"))).toBe(false);
+    expect(isCredentialsRejected(null)).toBe(false);
+    expect(isCredentialsRejected("401")).toBe(false);
   });
 });
