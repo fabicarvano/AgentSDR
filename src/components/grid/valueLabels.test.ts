@@ -25,4 +25,12 @@ describe("valueLabelKey", () => {
     expect(valueLabelKey(undefined, "yes")).toBeNull();
     expect(valueLabelKey({}, "yes")).toBeNull();
   });
+
+  test("the Found / Not found status of any action has a label key; the stored word stays English", () => {
+    for (const config of [first, { integrationKey: "cnpj", actionKey: "lookup-cnpj" }, { integrationKey: "snov", actionKey: "profile-by-email" }, null]) {
+      expect(valueLabelKey(config, "Found")).toBe("status.found");
+      expect(valueLabelKey(config, "Not found")).toBe("status.notFound");
+    }
+    expect(valueLabelKey({ integrationKey: "cnpj", actionKey: "lookup-cnpj" }, "found")).toBeNull();
+  });
 });

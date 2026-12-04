@@ -590,9 +590,6 @@ function RunnerValueCell(props: ICellRendererParams<RowData> & { onRun?: (rowId:
   );
 }
 
-// Same wording the action cell stores for a hit (a status value, shown as the mold shows it), not interface text.
-const FOUND_VALUE = "Found";
-
 function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceColumnKey?: string; valueType?: ColumnType; ungrouped?: boolean; listAsFound?: boolean; currency?: string }) {
   const t = useTranslations("gridMain.grid");
   const format = useFormatter();
@@ -600,7 +597,7 @@ function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceCol
   // A list of an action that asks for it: "Found" (the list opens in the details panel), nothing when empty.
   if (props.listAsFound && Array.isArray(props.value)) {
     return props.value.length
-      ? <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400"><RiCheckboxCircleLine className="size-4" />{FOUND_VALUE}</span>
+      ? <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400"><RiCheckboxCircleLine className="size-4" />{t("valueLabels.status.found")}</span>
       : "";
   }
   if (props.value !== undefined && props.value !== null && props.value !== "") {
@@ -635,7 +632,8 @@ function IntegrationOutputCell(props: ICellRendererParams<RowData> & { sourceCol
       const json = JSON.stringify(props.value);
       return <span title={json} className="block truncate font-mono text-[11px] text-text-sub-600">{json}</span>;
     }
-    return String(props.value);
+    const statusKey = valueLabelKey(null, props.value);
+    return statusKey ? t(`valueLabels.${statusKey}`) : String(props.value);
   }
   const sourceMeta = props.sourceColumnKey
     ? props.data?.__meta?.[props.sourceColumnKey] as CellMeta | undefined
