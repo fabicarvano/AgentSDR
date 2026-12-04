@@ -9,6 +9,10 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-04
+
+No database migration.
+
 ### Changed
 
 - Tables: list columns of Hunter, Snov, Apollo, Cleanlist, CompanyEnrich, Icypeas, RocketReach, Leadmagic and Semrush show Found, and opening one shows only that list in the cell panel.
@@ -492,7 +496,8 @@ The first public release.
   before deploying). The `WHATSAPP_*` sending variables are no longer read —
   set those limits in Settings → WhatsApp → Sending rules.
 
-[Unreleased]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.5...HEAD
+[0.5.5]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.1...v0.5.2
