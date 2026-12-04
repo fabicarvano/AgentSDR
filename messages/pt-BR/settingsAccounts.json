@@ -197,6 +197,10 @@
         "disconnectAccount": "Desconectar conta",
         "disconnectConfirm": "Desconectar {name}? A conta é removida do Unipile e para de enviar. As campanhas e o histórico ficam, e você pode reconectar depois.",
         "disconnectFailed": "Não foi possível desconectar a conta",
+        "removeAccount": "Remover conta",
+        "removeConfirm": "Remover {name}? A conta é apagada do Unipile e do AgentSDR, e os vínculos com campanhas e a lista de 1ª conexão são removidos. Leads, conexões e pesquisas ficam, sem conta.",
+        "removeFailed": "Não foi possível remover a conta. Tente de novo.",
+        "removedLocalOnly": "A conta foi removida do AgentSDR. Não foi possível falar com o Unipile; confira se ela sumiu de lá.",
         "editHours": "Editar horário de trabalho",
         "setHours": "Definir horário de trabalho",
         "dailyLimit": "Limite diário de convites"
@@ -229,6 +233,10 @@
         "premium": "Premium",
         "onFreePlan": "{count} no plano gratuito",
         "premiumHint": "Contas Premium podem enviar {premium, number} convites de conexão por dia; contas gratuitas, {free, number}. Altere em LinkedIn → Regras de envio, ou por conta."
+      },
+      "unipileOffline": {
+        "title": "O Unipile não está conectado",
+        "body": "Estas são as contas salvas no AgentSDR. Sem o Unipile você ainda pode remover uma conta, mas não consegue conectar, reconectar nem desconectar até conectar o Unipile de novo."
       },
       "disconnectedCallout": {
         "title": "{count, plural, one {# conta está desconectada} other {# contas estão desconectadas}}",

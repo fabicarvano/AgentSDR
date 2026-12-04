@@ -1,18 +1,38 @@
 [
   {
     "version": "0.5.4",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "title": {
-      "en": "CNPJ lookup in Tables",
-      "pt-BR": "Consulta de CNPJ nas Planilhas"
+      "en": "CNPJ in Tables and removing LinkedIn accounts",
+      "pt-BR": "CNPJ nas Planilhas e remoção de contas do LinkedIn"
     },
-    "placeholder": true,
     "items": [
       {
         "type": "new",
         "text": {
-          "en": "Tables: new CNPJ provider in Add enrichment. Pick the column with the CNPJ and the Look up CNPJ action reads the company's public registration data from the Receita Federal (Minha Receita, with BrasilAPI as a backup). It needs no account or key. The cell says Found or Not found; open it to see every field, including partners, secondary CNAEs and tax regimes, and turn any line into a column, for example the name of the first or second partner.",
-          "pt-BR": "Planilhas: novo provedor CNPJ em Adicionar enriquecimento. Escolha a coluna com o CNPJ e a ação Consultar CNPJ lê os dados cadastrais públicos da empresa na Receita Federal (Minha Receita, com a BrasilAPI de reserva). Não precisa de conta nem de chave. A célula mostra Found ou Not found; abra-a para ver todos os campos, inclusive sócios, CNAEs secundários e regimes tributários, e transforme qualquer linha em coluna, por exemplo o nome do primeiro ou do segundo sócio."
+          "en": "Tables: new CNPJ provider in Add enrichment. Pick the column with the CNPJ and the Look up CNPJ action reads the company's public registration data from the Receita Federal (Minha Receita, with BrasilAPI as a backup). It needs no account or key. The cell says Found; open it to see every field and turn any line into a column, for example the name of the first or second partner. Partners, secondary CNAEs and tax regimes show as Found and open only their own list, and the share capital is a currency column.",
+          "pt-BR": "Planilhas: novo provedor CNPJ em Adicionar enriquecimento. Escolha a coluna com o CNPJ e a ação Consultar CNPJ lê os dados cadastrais públicos da empresa na Receita Federal (Minha Receita, com a BrasilAPI de reserva). Não precisa de conta nem de chave. A célula mostra Encontrado; abra-a para ver todos os campos e transforme qualquer linha em coluna, por exemplo o nome do primeiro ou do segundo sócio. Sócios, CNAEs secundários e regimes tributários aparecem como Encontrado e abrem só a própria lista, e o capital social é uma coluna de moeda."
+        }
+      },
+      {
+        "type": "new",
+        "text": {
+          "en": "LinkedIn: Remove account in the account menu deletes the account from Unipile and AgentSDR, even when it has expired. Leads, connections and searches stay, with no account.",
+          "pt-BR": "LinkedIn: Remover conta, no menu da conta, apaga a conta do Unipile e do AgentSDR, mesmo quando ela expirou. Leads, conexões e pesquisas ficam, sem conta."
+        }
+      },
+      {
+        "type": "improvement",
+        "text": {
+          "en": "Tables: Add enrichment has a Select all button for the fields to turn into columns; click again to clear them.",
+          "pt-BR": "Planilhas: Adicionar enriquecimento tem um botão Marcar todos para os campos que viram colunas; clique de novo para desmarcar."
+        }
+      },
+      {
+        "type": "improvement",
+        "text": {
+          "en": "Tables: the Found and Not found results of every enrichment now show in your language (Encontrado and Não encontrado in Portuguese).",
+          "pt-BR": "Planilhas: os resultados Found e Not found de todos os enriquecimentos agora aparecem no seu idioma (Encontrado e Não encontrado)."
         }
       },
       {
@@ -20,6 +40,13 @@
         "text": {
           "en": "Tables: the Normalize CNPJ function now also accepts the alphanumeric CNPJ (letters and digits, in force since July 2026), in any case and with or without dots, slash and dash.",
           "pt-BR": "Planilhas: a função Normalizar CNPJ agora também aceita o CNPJ alfanumérico (letras e números, em vigor desde julho de 2026), em maiúsculas ou minúsculas e com ou sem pontos, barra e traço."
+        }
+      },
+      {
+        "type": "fix",
+        "text": {
+          "en": "LinkedIn: the accounts list stays visible when Unipile is not connected, so an account left behind can still be removed.",
+          "pt-BR": "LinkedIn: a lista de contas continua visível quando o Unipile não está conectado, para você ainda poder remover uma conta que ficou para trás."
         }
       }
     ]

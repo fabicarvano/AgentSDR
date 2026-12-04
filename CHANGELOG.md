@@ -9,13 +9,24 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-04
+
+No database migration.
+
 ### Added
 
-- Tables: a CNPJ provider in Add enrichment. "Look up CNPJ" reads a company's public registration data from the Receita Federal (Minha Receita, with BrasilAPI as a backup when the first is down), with no account or key. The cell shows Found or Not found; the full answer, including partners, secondary CNAEs and tax regimes, opens in the cell panel, and any line of it can become a column.
+- Tables: a CNPJ provider in Add enrichment. "Look up CNPJ" reads a company's public registration data from the Receita Federal (Minha Receita, with BrasilAPI as a backup when the first is down), with no account or key. The cell shows Found; the full answer opens in the cell panel and any line of it can become a column. Partners, secondary CNAEs and tax regimes show as Found and open only their own list; the share capital is a currency column.
+- Tables: a Select all button in Add enrichment for the fields to turn into columns.
+- LinkedIn: **Remove account** in the account menu deletes the account from Unipile and from AgentSDR, even when it has expired or Unipile is not connected. Leads, connections and searches stay, with no account.
 
 ### Changed
 
 - Tables: the Normalize CNPJ function accepts the alphanumeric CNPJ (letters and digits) as well as the numeric one.
+- Tables: Found and Not found results show in the viewer's language in every enrichment column (the stored value stays English).
+
+### Fixed
+
+- LinkedIn: the accounts list stays visible when Unipile is not connected, so an account left behind can still be removed.
 
 ## [0.5.3] - 2026-12-01
 
@@ -477,7 +488,8 @@ The first public release.
   before deploying). The `WHATSAPP_*` sending variables are no longer read —
   set those limits in Settings → WhatsApp → Sending rules.
 
-[Unreleased]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/fabicarvano/AgentSDR/compare/v0.5.0...v0.5.1
