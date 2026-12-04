@@ -7,6 +7,11 @@ import { linkedInAccounts } from "@/lib/linkedin/schema";
 import { numberRule, ruleError } from "@/lib/channels/rules";
 import { accountNotFoundResponse } from "@/lib/linkedin/http-errors";
 import { apiErrorBody } from "@/lib/http/apiErrors";
+import { requirePermission } from "@/lib/auth/context";
+import { deleteLinkedInAccount } from "@/services/unipile.service";
+import { isPlatformNotConnectedError } from "@/lib/platform/credentials";
+import { isCredentialsRejected, removeAccount } from "@/lib/linkedin/removeAccount";
+import { serializeError } from "@/lib/linkedin/serializeError";
 import {
   DEFAULT_WORK_DAYS,
   DEFAULT_WORK_END,
@@ -106,6 +111,47 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return NextResponse.json({ ok: true, account });
     } catch (err) {
       return NextResponse.json({ ok: false, error: String(err) }, { status: 500 });
+    }
+  });
+}
+
+// DELETE /api/linkedin/accounts/:id
+//
+// Removes the account from Unipile and deletes its row. The database does the
+// rest: campaign links and the 1st-connection list go with it (CASCADE); leads,
+// connections and searches stay, with no account (SET NULL). Works for any
+// status, so an expired account can be removed too. Without Unipile credentials
+// the account is removed here only (`localOnly`), and so it is when Unipile rejects
+// the saved key (401/403); any other Unipile error keeps it.
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  return withLinkedinOrg(req, async (ctx) => {
+    // Destructive: owners and admins only. Outside the try so a 403 is not turned into a 500.
+    requirePermission(ctx, { integrations: ["manage"] });
+    const { id } = await params;
+    try {
+      const [account] = await db
+        .select({ id: linkedInAccounts.id, linkedinId: linkedInAccounts.linkedinId })
+        .from(linkedInAccounts)
+        .where(and(inOrg(linkedInAccounts), eq(linkedInAccounts.id, id)))
+        .limit(1);
+      if (!account) return accountNotFoundResponse();
+
+      const outcome = await removeAccount({
+        deleteRemote: () => deleteLinkedInAccount(account.linkedinId),
+        deleteLocal: async () => {
+          await db.delete(linkedInAccounts).where(and(inOrg(linkedInAccounts), eq(linkedInAccounts.id, id)));
+        },
+        isNotConnectedError: (error) => isPlatformNotConnectedError(error) || isCredentialsRejected(error),
+      });
+
+      if (outcome.kind === "unipile_error") {
+        console.error(`[remove-account] Unipile refused to remove ${id}: ${serializeError(outcome.error)}`);
+        return NextResponse.json({ ok: false, error: serializeError(outcome.error) }, { status: 502 });
+      }
+      return NextResponse.json({ ok: true, localOnly: outcome.kind === "removed_local_only" });
+    } catch (err) {
+      console.error(`[remove-account] Failed to remove ${id}: ${serializeError(err)}`);
+      return NextResponse.json({ ok: false, error: serializeError(err) }, { status: 500 });
     }
   });
 }

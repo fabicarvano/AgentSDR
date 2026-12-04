@@ -9,6 +9,14 @@ Each release lists the database migrations it needs; see
 
 ## [Unreleased]
 
+### Fixed
+
+- LinkedIn: the accounts list stays visible when Unipile is not connected, so an account left behind can still be removed.
+
+### Added
+
+- LinkedIn: **Remove account** in the account menu deletes the account from Unipile and from AgentSDR, even when it has expired or Unipile is not connected. Leads, connections and searches stay, with no account.
+
 ## [0.5.3] - 2026-12-01
 
 Upgrading from 0.5.2 needs a database migration: run
