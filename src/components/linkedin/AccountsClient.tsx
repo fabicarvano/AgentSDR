@@ -7,6 +7,7 @@ import {
   RiLinkedinBoxFill,
   RiLoader4Line,
   RiMoreLine,
+  RiDeleteBinLine,
   RiLinkUnlink,
   RiRefreshLine,
   RiSendPlaneLine,
@@ -348,6 +349,7 @@ function AccountTableRow({
   onEditHours,
   onEditLimit,
   onDisconnected,
+  onRemoved,
 }: {
   account: AccountRow;
   sentToday: number;
@@ -356,6 +358,7 @@ function AccountTableRow({
   onEditHours: () => void;
   onEditLimit: () => void;
   onDisconnected: () => void;
+  onRemoved: () => void;
 }) {
   const t = useTranslations("settingsAccounts.linkedin");
   const format = useFormatter();
@@ -363,6 +366,8 @@ function AccountTableRow({
   const { redirecting, error, start } = useHostedAuthRedirect();
   const [disconnecting, setDisconnecting] = useState(false);
   const [disconnectError, setDisconnectError] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState(false);
   const displayName = account.name || account.username;
 
   const disconnect = async () => {
@@ -378,6 +383,21 @@ function AccountTableRow({
       setDisconnectError(true);
     } finally {
       setDisconnecting(false);
+    }
+  };
+  const remove = async () => {
+    if (!window.confirm(t("row.removeConfirm", { name: displayName }))) return;
+    setRemoving(true);
+    setRemoveError(false);
+    try {
+      const res = await fetch(`/api/linkedin/accounts/${account.id}`, { method: "DELETE" });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; localOnly?: boolean } | null;
+      if (!data?.ok) throw new Error("remove failed");
+      if (data.localOnly) window.alert(t("row.removedLocalOnly"));
+      onRemoved();
+    } catch {
+      setRemoveError(true);
+      setRemoving(false);
     }
   };
   const hours = summarizeHours(account);
@@ -428,6 +448,11 @@ function AccountTableRow({
               {redirecting ? t("row.openingUnipile") : t("row.reconnect")}
             </button>
           )}
+          {removeError && (
+            <span role="alert" className="max-w-32 truncate text-paragraph-xs text-error-base" title={t("row.removeFailed")}>
+              {t("row.removeFailed")}
+            </span>
+          )}
           {disconnectError && (
             <span role="alert" className="max-w-32 truncate text-paragraph-xs text-error-base" title={t("row.disconnectFailed")}>
               {t("row.disconnectFailed")}
@@ -461,7 +486,7 @@ function AccountTableRow({
         <div className="flex justify-end">
           <Dropdown.Root>
             <Dropdown.Trigger asChild>
-              <Button.Root variant="neutral" mode="ghost" size="xsmall" disabled={redirecting || disconnecting} aria-label={t("row.moreActions", { name: displayName })}>
+              <Button.Root variant="neutral" mode="ghost" size="xsmall" disabled={redirecting || disconnecting || removing} aria-label={t("row.moreActions", { name: displayName })}>
                 <Button.Icon as={RiMoreLine} />
               </Button.Root>
             </Dropdown.Trigger>
@@ -484,6 +509,10 @@ function AccountTableRow({
                   {t("row.disconnectAccount")}
                 </Dropdown.Item>
               )}
+              <Dropdown.Item onSelect={remove}>
+                <Dropdown.ItemIcon as={RiDeleteBinLine} />
+                {t("row.removeAccount")}
+              </Dropdown.Item>
             </Dropdown.Content>
           </Dropdown.Root>
         </div>
@@ -500,6 +529,7 @@ function AccountsTable({
   onEditHours,
   onEditLimit,
   onDisconnected,
+  onRemoved,
 }: {
   accounts: AccountRow[];
   sentTodayMap: Record<string, number>;
@@ -508,6 +538,7 @@ function AccountsTable({
   onEditHours: (account: AccountRow) => void;
   onEditLimit: (account: AccountRow) => void;
   onDisconnected: (account: AccountRow) => void;
+  onRemoved: (account: AccountRow) => void;
 }) {
   const t = useTranslations("settingsAccounts.linkedin");
   return (
@@ -533,6 +564,7 @@ function AccountsTable({
             onEditHours={() => onEditHours(account)}
             onEditLimit={() => onEditLimit(account)}
             onDisconnected={() => onDisconnected(account)}
+            onRemoved={() => onRemoved(account)}
           />
         ))}
       </Table.Body>
@@ -643,7 +675,7 @@ export function AccountsClient({
         {filtered.length === 0 ? (
           <AccountsNoMatch kind="accounts" />
         ) : (
-          <AccountsTable accounts={filtered} sentTodayMap={sentTodayMap} pendingLeadsMap={pendingLeadsMap} limits={inviteLimits} onEditHours={setEditingAccount} onEditLimit={setLimitAccount} onDisconnected={(a) => setAccounts((prev) => prev.map((x) => (x.id === a.id ? { ...x, status: "DISCONNECTED" } : x)))} />
+          <AccountsTable accounts={filtered} sentTodayMap={sentTodayMap} pendingLeadsMap={pendingLeadsMap} limits={inviteLimits} onEditHours={setEditingAccount} onEditLimit={setLimitAccount} onDisconnected={(a) => setAccounts((prev) => prev.map((x) => (x.id === a.id ? { ...x, status: "DISCONNECTED" } : x)))} onRemoved={(a) => setAccounts((prev) => prev.filter((x) => x.id !== a.id))} />
         )}
       </AccountsFrame>
 

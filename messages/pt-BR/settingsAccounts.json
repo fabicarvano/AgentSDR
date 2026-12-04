@@ -197,6 +197,10 @@
         "disconnectAccount": "Desconectar conta",
         "disconnectConfirm": "Desconectar {name}? A conta é removida do Unipile e para de enviar. As campanhas e o histórico ficam, e você pode reconectar depois.",
         "disconnectFailed": "Não foi possível desconectar a conta",
+        "removeAccount": "Remover conta",
+        "removeConfirm": "Remover {name}? A conta é apagada do Unipile e do AgentSDR, e os vínculos com campanhas e a lista de 1ª conexões são removidos. Leads, conexões e buscas ficam, sem conta.",
+        "removeFailed": "Não foi possível remover a conta. Tente de novo.",
+        "removedLocalOnly": "A conta foi removida do AgentSDR. Não foi possível falar com o Unipile; confira se ela sumiu de lá.",
         "editHours": "Editar horário de trabalho",
         "setHours": "Definir horário de trabalho",
         "dailyLimit": "Limite diário de convites"

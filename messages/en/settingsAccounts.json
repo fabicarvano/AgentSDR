@@ -197,6 +197,10 @@
         "disconnectAccount": "Disconnect account",
         "disconnectConfirm": "Disconnect {name}? The account is removed from Unipile and stops sending. Its campaigns and history stay, and you can reconnect it later.",
         "disconnectFailed": "Could not disconnect the account",
+        "removeAccount": "Remove account",
+        "removeConfirm": "Remove {name}? The account is deleted from Unipile and from AgentSDR, and its campaign links and 1st-connection list are removed. Leads, connections and searches stay, with no account.",
+        "removeFailed": "Could not remove the account. Try again.",
+        "removedLocalOnly": "The account was removed from AgentSDR. Unipile could not be reached, so check that it is gone there.",
         "editHours": "Edit working hours",
         "setHours": "Set working hours",
         "dailyLimit": "Daily request limit"
