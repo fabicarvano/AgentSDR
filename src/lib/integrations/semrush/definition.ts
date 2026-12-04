@@ -3,7 +3,8 @@ import type { IntegrationActionDefinition, IntegrationDefinition } from "../type
 const domainInput = { key: "domain", name: "Company Domain", description: "Company website or domain.", valueType: "domain" as const, acceptedColumnTypes: ["url" as const], required: true, example: "example.com" };
 const action = (key: string, name: string, description: string, docsUrl: string, outputKey: string, outputName: string, creditsPerRun: number): IntegrationActionDefinition => ({
   key, name, description, docsUrl, category: "enrich-company-info", type: "enrichment", tags: ["company", "website", "traffic", "semrush"], inputs: [domainInput],
-  outputs: [{ key: outputKey, name: outputName, columnType: "json" }],
+  outputs: [{ key: outputKey, name: outputName, columnType: "json", listPointer: "" }],
+  listsAsFound: true,
   handlerKey: `semrush.${key.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())}`,
   implemented: true,
   creditsPerRun,

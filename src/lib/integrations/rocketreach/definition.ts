@@ -1,10 +1,11 @@
 import type { IntegrationActionDefinition, IntegrationDefinition } from "../types";
 
 const linkedInInput = { key: "linkedinUrl", name: "LinkedIn URL", description: "The person's LinkedIn profile URL.", valueType: "url" as const, acceptedColumnTypes: ["url" as const], required: true, example: "https://www.linkedin.com/in/example" };
-const personAction = (key: string, name: string, description: string, outputs: IntegrationActionDefinition["outputs"], creditsPerRun: number): IntegrationActionDefinition => ({
+const personAction = (key: string, name: string, description: string, outputs: IntegrationActionDefinition["outputs"], creditsPerRun: number, extra: Partial<IntegrationActionDefinition> = {}): IntegrationActionDefinition => ({
   key, name, description, docsUrl: "https://docs.rocketreach.co/reference/people-lookup-api", category: "enrich-person-info", type: "enrichment", tags: ["person", "contact", "rocketreach"], inputs: [linkedInInput], outputs,
   handlerKey: `rocketreach.${key.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())}`, implemented: true, creditsPerRun,
   async: { maxBatchSize: 1, pollAfterMs: 3000, timeoutMs: 300_000, webhookSupported: true },
+  ...extra,
 });
 
 export const ROCKETREACH: IntegrationDefinition = {
@@ -30,8 +31,8 @@ export const ROCKETREACH: IntegrationDefinition = {
     ], 6),
     personAction("find-phone-number", "Find phone number", "Find a phone number from a LinkedIn profile.", [
       { key: "phoneNumber", name: "Phone Number", columnType: "text" },
-      { key: "phoneNumbers", name: "Phone Numbers", columnType: "json" },
-    ], 5),
+      { key: "phoneNumbers", name: "Phone Numbers", columnType: "json", listPointer: "/phones" },
+    ], 5, { listsAsFound: true }),
     personAction("enrich-person", "Enrich person", "Retrieve professional profile, employment, and location data.", [
       { key: "name", name: "Full Name", columnType: "text" },
       { key: "jobTitle", name: "Job Title", columnType: "text" },
@@ -51,10 +52,10 @@ export const ROCKETREACH: IntegrationDefinition = {
         { key: "employeeCount", name: "Employee Count", columnType: "number" },
         { key: "revenue", name: "Revenue", columnType: "number" },
         { key: "yearFounded", name: "Year Founded", columnType: "number" },
-        { key: "technologies", name: "Technologies", columnType: "json" },
+        { key: "technologies", name: "Technologies", columnType: "json", listPointer: "/techstack" },
         { key: "company", name: "Full Company", columnType: "json" },
       ],
-      handlerKey: "rocketreach.enrichCompany", implemented: true, creditsPerRun: 8,
+      handlerKey: "rocketreach.enrichCompany", listsAsFound: true, implemented: true, creditsPerRun: 8,
     },
   ],
 };

@@ -63,8 +63,8 @@ export const COMPANYENRICH: IntegrationDefinition = {
         { key: "filters", name: "Advanced filters (JSON)", description: "CompanyEnrich search fields, including countries, employees, technologies, categories, funding, exclusions and workforce filters. See the action documentation for exact keys and values. Named inputs override matching JSON fields.", valueType: "json", acceptedColumnTypes: ["json", "text"], required: false, group: "filter", example: '{"countries":["US"],"employees":["11-50"],"category":["b2b"]}' },
         ...paginationInputs,
       ],
-      outputs: [{ key: "companies", name: "Companies", columnType: "json" }, ...pageOutputs],
-      handlerKey: "companyenrich.searchCompanies", implemented: true,
+      outputs: [{ key: "companies", name: "Companies", columnType: "json", listPointer: "/items" }, ...pageOutputs],
+      handlerKey: "companyenrich.searchCompanies", listsAsFound: true, implemented: true,
     },
     {
       key: "search-people", name: "Search professional profiles",
@@ -78,8 +78,8 @@ export const COMPANYENRICH: IntegrationDefinition = {
         { key: "filters", name: "Advanced filters (JSON)", description: "CompanyEnrich people-search fields, including seniority, department, countries, education, dates, exclusions and companyFilter. Named inputs override matching JSON fields.", valueType: "json", acceptedColumnTypes: ["json", "text"], required: false, group: "filter", example: '{"countries":["US"],"seniority":["vp"]}' },
         ...paginationInputs,
       ],
-      outputs: [{ key: "people", name: "People profiles", description: "Professional profiles, with exact large IDs as text. Does not provide email addresses.", columnType: "json" }, ...pageOutputs],
-      handlerKey: "companyenrich.searchPeople", implemented: true,
+      outputs: [{ key: "people", name: "People profiles", description: "Professional profiles, with exact large IDs as text. Does not provide email addresses.", columnType: "json", listPointer: "/items" }, ...pageOutputs],
+      handlerKey: "companyenrich.searchPeople", listsAsFound: true, implemented: true,
     },
   ],
 };

@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.5.5",
+    "date": "2026-12-04",
+    "placeholder": true,
+    "title": {
+      "en": "Lists in Tables show as Found",
+      "pt-BR": "Listas nas Planilhas aparecem como Encontrado"
+    },
+    "items": [
+      {
+        "type": "improvement",
+        "text": {
+          "en": "Tables: list columns of Hunter, Snov, Apollo, Cleanlist, CompanyEnrich, Icypeas, RocketReach, Leadmagic and Semrush (emails, phones, people, jobs, domains and so on) now show Found, and opening one shows only that list in the cell panel instead of the whole answer.",
+          "pt-BR": "Planilhas: as colunas de lista do Hunter, Snov, Apollo, Cleanlist, CompanyEnrich, Icypeas, RocketReach, Leadmagic e Semrush (e-mails, telefones, pessoas, vagas, domínios e outras) agora mostram Encontrado, e ao abrir uma delas o painel da célula mostra só aquela lista, em vez da resposta inteira."
+        }
+      }
+    ]
+  },
+  {
     "version": "0.5.4",
     "date": "2026-12-04",
     "title": {
