@@ -7,6 +7,7 @@ import { linkedInAccounts } from "@/lib/linkedin/schema";
 import { numberRule, ruleError } from "@/lib/channels/rules";
 import { accountNotFoundResponse } from "@/lib/linkedin/http-errors";
 import { apiErrorBody } from "@/lib/http/apiErrors";
+import { requirePermission } from "@/lib/auth/context";
 import { deleteLinkedInAccount } from "@/services/unipile.service";
 import { isPlatformNotConnectedError } from "@/lib/platform/credentials";
 import { isCredentialsRejected, removeAccount } from "@/lib/linkedin/removeAccount";
@@ -123,7 +124,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 // the account is removed here only (`localOnly`), and so it is when Unipile rejects
 // the saved key (401/403); any other Unipile error keeps it.
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  return withLinkedinOrg(req, async () => {
+  return withLinkedinOrg(req, async (ctx) => {
+    // Destructive: owners and admins only. Outside the try so a 403 is not turned into a 500.
+    requirePermission(ctx, { integrations: ["manage"] });
     const { id } = await params;
     try {
       const [account] = await db
