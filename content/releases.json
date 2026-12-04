@@ -2,7 +2,6 @@
   {
     "version": "0.5.5",
     "date": "2026-12-04",
-    "placeholder": true,
     "title": {
       "en": "Lists in Tables show as Found",
       "pt-BR": "Listas nas Planilhas aparecem como Encontrado"
