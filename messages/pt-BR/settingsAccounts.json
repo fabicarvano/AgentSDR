@@ -234,6 +234,10 @@
         "onFreePlan": "{count} no plano gratuito",
         "premiumHint": "Contas Premium podem enviar {premium, number} convites de conexão por dia; contas gratuitas, {free, number}. Altere em LinkedIn → Regras de envio, ou por conta."
       },
+      "unipileOffline": {
+        "title": "O Unipile não está conectado",
+        "body": "Estas são as contas salvas no AgentSDR. Sem o Unipile você ainda pode remover uma conta, mas não consegue conectar, reconectar nem desconectar até conectar o Unipile de novo."
+      },
       "disconnectedCallout": {
         "title": "{count, plural, one {# conta está desconectada} other {# contas estão desconectadas}}",
         "body": "As campanhas ignoram essas contas até que sejam reconectadas. Reconectar autentica de novo a mesma conta, então as campanhas e o histórico dela continuam."

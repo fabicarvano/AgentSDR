@@ -234,6 +234,10 @@
         "onFreePlan": "{count} on a free plan",
         "premiumHint": "Premium accounts can send {premium, number} connection requests a day; free accounts {free, number}. Change it in LinkedIn → Sending rules, or per account."
       },
+      "unipileOffline": {
+        "title": "Unipile is not connected",
+        "body": "These are the accounts saved in AgentSDR. Without Unipile you can still remove an account, but you cannot connect, reconnect or disconnect one until you connect Unipile again."
+      },
       "disconnectedCallout": {
         "title": "{count, plural, one {# account is disconnected} other {# accounts are disconnected}}",
         "body": "Campaigns skip them until they are reconnected. Reconnect re-authenticates the same account in place, so its campaigns and history stay."
